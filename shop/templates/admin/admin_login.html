@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login - BIGSHARK-TECKWEB</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background: #2a3f08; display: flex; height: 100vh;">
+
+    <!-- Left side rolling ball and color section -->
+    <div style="width: 30%; background: linear-gradient(135deg, #0b4072, #fad0c4, #b7c917, #643657, #a18cd1); display: flex; align-items: center; justify-content: center; position: relative;">
+        <div style="width: 60px; height: 60px; background: radial-gradient(circle, white, #ff69b4); border-radius: 50%; animation: roll 4s infinite linear;"></div>
+    </div>
+
+    <!-- Right side login form -->
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+        <div style="background: #e0e0e0; padding: 40px; border-radius: 20px; box-shadow: 10px 10px 30px #bebebe, -10px -10px 30px #ffffff; transition: background 0.5s, color 0.5s;" onmouseover="this.style.background='#1e1e1e'; this.style.color='white';" onmouseout="this.style.background='#e0e0e0'; this.style.color='black';">
+            <h2 style="text-align: center; margin-bottom: 20px;">Admin Login</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p style="color: {{ 'green' if category == 'success' else 'red' }}; text-align: center;">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="username" name="username" placeholder="Username" required style="padding: 10px; border-radius: 12px; border: none; box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;">
+                <input type="email" name="email" placeholder="email" required style="padding: 10px; border-radius: 12px; border: none; box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;">
+                <input type="password" name="password" placeholder="Password" required style="padding: 10px; border-radius: 12px; border: none; box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;">
+                <button type="submit" style="padding: 10px; border: none; border-radius: 12px; background: #e0e0e0; box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff; cursor: pointer; transition: transform 0.3s;">
+                    Login
+                </button>
+            </form>
+
+            <p style="margin-top: 20px; text-align: center;">
+                <a href="{{ url_for('admin_register') }}" style="text-decoration: none; color: #3498db;">Register</a> |
+                <a href="{{ url_for('admin_reset_password') }}" style="text-decoration: none; color: #e74c3c;">Forgot Password?</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Rolling ball animation -->
+    <style>
+        @keyframes roll {
+            0% { transform: translateX(-50px) rotate(0deg); }
+            50% { transform: translateX(90px) rotate(380deg); }
+            100% { transform: translateX(-50px) rotate(360deg); }
+        }
+        button:hover {
+            transform: scale(1.05) translateY(-3px);
+            background: linear-gradient(145deg, #d6d6d6, #f0f0f0);
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "id": 3,
+  "orderId": "ORD-20251016092145",
+  "customer": "john",
+  "phone": "",
+  "email": "john@gmail.com",
+  "items": [
+    {
+      "name": "Wireless Headphones",
+      "category": "Electronics",
+      "price": 99.99
+    },
+    {
+      "name": "Wireless Headphones",
+      "category": "Electronics",
+      "price": 99.99
+    }
+  ],
+  "total_items": 2,
+  "total_amount": 199.98,
+  "date": "2025-10-16 12:21:45"
+}

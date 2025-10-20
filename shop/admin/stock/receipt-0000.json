@@ -1,0 +1,50 @@
+{
+  "receipt_number": "0000",
+  "date": "16/10/2025",
+  "time": "20:57",
+  "customer_name": "ken",
+  "served_by": "kiande",
+  "items": [
+    {
+      "product_id": 4,
+      "name": "raha ngano 2kgs",
+      "quantity": 1,
+      "unit": "piece",
+      "unit_price": 1880,
+      "price_divisor": 2,
+      "effective_unit_price": 940,
+      "line_total": 940
+    },
+    {
+      "product_id": 33,
+      "name": "tamasha 1kgs",
+      "quantity": 1,
+      "unit": "piece",
+      "unit_price": 1700,
+      "price_divisor": 2,
+      "effective_unit_price": 850,
+      "line_total": 850
+    },
+    {
+      "product_id": 18,
+      "name": "rina 1l",
+      "quantity": 1,
+      "unit": "piece",
+      "unit_price": 300,
+      "price_divisor": 1,
+      "effective_unit_price": 300,
+      "line_total": 300
+    },
+    {
+      "product_id": 13,
+      "name": "postman 5l",
+      "quantity": 1,
+      "unit": "piece",
+      "unit_price": 12000,
+      "price_divisor": 1,
+      "effective_unit_price": 12000,
+      "line_total": 12000
+    }
+  ],
+  "grand_total": 14090
+}

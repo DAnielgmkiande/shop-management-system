@@ -1,0 +1,20 @@
+{
+  "id": 1,
+  "orderId": "ORD-1760211515087",
+  "customer": "dan",
+  "phone": "None",
+  "email": "dan@gmail.com",
+  "items": [
+    {
+      "category": "Sports",
+      "description": "enjoy the nice and best of all,LEA THE MAIZEMEAL",
+      "id": 1,
+      "image": "http://127.0.0.1:5000/static/uploads/products/WhatsApp_Image_2025-10-11_at_10.04.07_7675f2a5.jpg",
+      "name": "lea",
+      "price": 2100
+    }
+  ],
+  "total_items": 1,
+  "total_amount": 2100.0,
+  "date": "2025-10-11 22:38:35"
+}

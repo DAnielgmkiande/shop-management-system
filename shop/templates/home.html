@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to BIGSHARK TECH WEBSITES</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #595f2b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: rgb(141, 132, 3);
+            padding: 40px;
+            border-radius: 100px;
+            box-shadow: 0 4px 20px rgba(88, 26, 26, 0.1);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #a3a6b1;
+        }
+
+        p {
+            color: #065506;
+            margin-bottom: 30px;
+        }
+
+        a {
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 20px;
+            border-radius: 5px;
+            background-color: #3498db;
+            color: rgb(235, 224, 224);
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        a:hover {
+            background-color: #2980b9;
+        }
+
+        .admin-link {
+            background-color: #2ecc71;
+        }
+
+        .admin-link:hover {
+            background-color: #27ae60;
+        }
+
+        .customer-actions {
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 20px;
+            border-radius: 5px;
+            background-color: #e67e22;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to BISHARK_BEST-TECH WHOLESALE PRICE</h1>
+        <p>Please select how you want to log in:</p>
+        
+        <a href="{{ url_for('admin_login') }}" class="admin-link">Admin Login</a>
+        <a href="{{ url_for('user_login') }}">User Login</a>
+        
+       <div class="customer-actions">
+    <a href="{{ url_for('customer_login') }}" class="btn">Customer Login</a>
+</div>
+    </div>
+</body>
+</html>

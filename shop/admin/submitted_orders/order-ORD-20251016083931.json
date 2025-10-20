@@ -1,0 +1,32 @@
+{
+  "id": 2,
+  "orderId": "ORD-20251016083931",
+  "customer": "john",
+  "phone": "",
+  "email": "john@gmail.com",
+  "items": [
+    {
+      "name": "Bookshelf",
+      "category": "Home",
+      "price": 199.99
+    },
+    {
+      "name": "Bookshelf",
+      "category": "Home",
+      "price": 199.99
+    },
+    {
+      "name": "Bluetooth Speaker",
+      "category": "Electronics",
+      "price": 49.99
+    },
+    {
+      "name": "Bluetooth Speaker",
+      "category": "Electronics",
+      "price": 49.99
+    }
+  ],
+  "total_items": 4,
+  "total_amount": 499.96000000000004,
+  "date": "2025-10-16 11:39:31"
+}

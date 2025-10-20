@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Entry System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-container {
+            display: flex;
+            gap: 20px;
+        }
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+        }
+        .right-panel {
+            flex: 2;
+        }
+        .upload-section, .manual-entry, .stock-table {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .btn {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn.primary {
+            background-color: #2196F3;
+        }
+        .btn.small {
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+        .btn.danger {
+            background-color: #f44336;
+        }
+        .form-control {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .entry-row {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .progress-indicator {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9e9e9;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .table-actions {
+            margin-top: 15px;
+            text-align: right;
+        }
+        .category-select {
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            background-color: white;
+            min-width: 120px;
+        }
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        .search-container {
+            position: relative;
+            margin: 10px 0;
+        }
+        .search-results {
+            position: absolute;
+            z-index: 100;
+            width: 100%;
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .search-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        .search-item:hover {
+            background-color: #f5f5f5;
+        }
+        .pdf-preview {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: white;
+            min-height: 300px;
+            position: relative;
+        }
+        .pdf-highlight {
+            position: absolute;
+            background-color: rgba(255, 255, 0, 0.3);
+            border: 2px dashed orange;
+            pointer-events: none;
+        }
+        .scan-results {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 5px;
+        }
+        .scan-results .needs-entry {
+            background-color: #fff3cd; /* soft amber */
+        }
+        .scan-results .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+        .status-ok { background-color: #e7f7ee; color: #1b7f45; }
+        .status-warn { background-color: #fff1e6; color: #b75b00; }
+        .multi-entry-form {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+        .multi-entry-table input, .multi-entry-table select {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        .highlight-area {
+            background-color: rgba(255, 255, 0, 0.3);
+            border: 1px dashed orange;
+            padding: 5px;
+            margin: 5px 0;
+        }
+        .column-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .column-option {
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .column-option.selected {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        .category-tab {
+            padding: 5px 10px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .category-tab.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .stock-category {
+            display: none;
+        }
+        .stock-category.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Stock Entry System</h1>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="upload-section">
+                <h3>Upload Stock Document or Picture</h3>
+                <input type="file" id="docUpload" accept=".pdf,.png,.jpg,.jpeg,.webp" class="form-control">
+                <button id="scanBtn" class="btn">Scan Document</button>
+                <div id="scanProgress" class="progress-indicator" style="display:none;">
+                    Scanning document... <span id="scanPercentage">0%</span>
+                </div>
+                
+                <div class="pdf-preview" id="pdfPreview">
+                    <div id="pdfViewer">
+                        <p>PDF preview will appear here after upload</p>
+                    </div>
+                </div>
+                
+                <div id="scanControls" style="display:none;">
+                    <h4>Select Data to Extract</h4>
+                    <div class="column-selector">
+                        <div class="column-option" data-column="description">Description</div>
+                        <div class="column-option" data-column="quantity">Quantity</div>
+                        <div class="column-option" data-column="unit">Unit</div>
+                        <div class="column-option" data-column="price">Price</div>
+                        <div class="column-option" data-column="category">Category</div>
+                    </div>
+                    <div class="highlight-area">
+                        <p>Click and drag to highlight the table area to scan</p>
+                    </div>
+                    <button id="extractDataBtn" class="btn primary">Extract Data</button>
+                    <div id="scanResultsPanel" class="scan-results" style="display:none;">
+                        <h4>Detected Items</h4>
+                        <p style="margin: 0 0 10px;">All detected items are listed below. Rows highlighted in amber need attention before adding.</p>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="border:1px solid #ddd; padding:6px; width:32px;"><input type="checkbox" id="selectAllScanRows"></th>
+                                    <th style="border:1px solid #ddd; padding:6px;">Description</th>
+                                    <th style="border:1px solid #ddd; padding:6px;">Qty</th>
+                                    <th style="border:1px solid #ddd; padding:6px;">Unit</th>
+                                    <th style="border:1px solid #ddd; padding:6px;">Price</th>
+                                    <th style="border:1px solid #ddd; padding:6px;">Category</th>
+                                    <th style="border:1px solid #ddd; padding:6px;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scanResultsBody"></tbody>
+                        </table>
+                        <div style="margin-top:10px; text-align:right;">
+                            <button id="sendSelectedToEntryBtn" class="btn primary">Send Selected to Manual Entry</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="manual-entry">
+                <h3>Manual Stock Entry</h3>
+                
+                <div class="search-container">
+                    <input type="text" id="itemSearch" class="form-control" placeholder="Search items...">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+                
+                <div class="filter-controls">
+                    <select id="categoryFilter" class="form-control">
+                        <option value="">All Categories</option>
+                        <option value="flour">Flour</option>
+                        <option value="cooking_oil">Cooking Oil</option>
+                        <option value="sugar">Sugar</option>
+                        <option value="rice">Rice</option>
+                    </select>
+                    <button id="addCategoryBtn" class="btn small">+ Add Category</button>
+                </div>
+                
+                <div id="multiEntryForm" class="multi-entry-form">
+                    <table id="multiEntryTable">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multiEntryBody">
+                            <tr>
+                                <td>1</td>
+                                <td><input type="text" class="form-control" placeholder="Description"></td>
+                                <td><input type="number" class="form-control" placeholder="Qty" min="1" value="1"></td>
+                                <td><input type="text" class="form-control" placeholder="Unit"></td>
+                                <td><input type="number" class="form-control" placeholder="Price" step="0.01"></td>
+                                <td>
+                                    <select class="form-control category-select">
+                                        <option value="flour">Flour</option>
+                                        <option value="cooking_oil">Cooking Oil</option>
+                                        <option value="sugar">Sugar</option>
+                                        <option value="rice">Rice</option>
+                                    </select>
+                                </td>
+                                <td><button class="btn small danger" onclick="removeItemRow(this)">Remove</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button id="addItemRowBtn" class="btn small">+ Add Row</button>
+                    <button id="addItemBtn" class="btn primary">Add Items to Stock</button>
+                </div>
+            </div>
+
+            <div class="stock-table">
+                <h3>Current Stock</h3>
+                
+                <div class="category-tabs">
+                    <div class="category-tab active" data-category="all">All</div>
+                    <div class="category-tab" data-category="flour">Flour</div>
+                    <div class="category-tab" data-category="cooking_oil">Cooking Oil</div>
+                    <div class="category-tab" data-category="sugar">Sugar</div>
+                    <div class="category-tab" data-category="rice">Rice</div>
+                </div>
+                
+                <input type="text" id="stockSearch" class="form-control" placeholder="Search stock items...">
+                
+                <div id="stockCategories">
+                    <div class="stock-category active" id="all-stock">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Category</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allStockBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="stock-category" id="flour-stock">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flourStockBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="stock-category" id="cooking_oil-stock">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cookingOilStockBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="stock-category" id="sugar-stock">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sugarStockBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="stock-category" id="rice-stock">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riceStockBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="table-actions">
+                    <button id="submitDocumentBtn" class="btn primary">Submit All Items</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- External libs for real OCR/PDF rendering -->
+    <script src="https://unpkg.com/tesseract.js@4.1.1/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.js"></script>
+    <script>
+        // Sample database of items
+        const itemDatabase = [
+            { id: 1, description: "Wheat Flour 5kg", unit: "bag", price: 25.99, category: "flour" },
+            { id: 2, description: "Vegetable Cooking Oil 1L", unit: "bottle", price: 12.50, category: "cooking_oil" },
+            { id: 3, description: "White Sugar 2kg", unit: "bag", price: 8.75, category: "sugar" },
+            { id: 4, description: "Basmati Rice 5kg", unit: "bag", price: 32.99, category: "rice" },
+            { id: 5, description: "Tomato Paste 500g", unit: "can", price: 3.25, category: "canned_goods" },
+            { id: 6, description: "Maize Flour 2kg", unit: "bag", price: 7.50, category: "flour" },
+            { id: 7, description: "Sunflower Oil 500ml", unit: "bottle", price: 6.75, category: "cooking_oil" }
+        ];
+
+        let stockItems = [];
+        let selectedColumns = [];
+        let isSelectingArea = false;
+        let selectionStart = { x: 0, y: 0 };
+        let currentHighlight = null;
+        let currentCategory = "all";
+        let lastScanExtracted = [];
+        let uploadedFile = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize search functionality
+            document.getElementById('itemSearch').addEventListener('input', searchItems);
+            document.getElementById('stockSearch').addEventListener('input', filterStockItems);
+            
+            // Document/Image upload and scanning
+            document.getElementById('docUpload').addEventListener('change', handleDocumentUpload);
+            document.getElementById('scanBtn').addEventListener('click', startScanning);
+            document.getElementById('extractDataBtn').addEventListener('click', extractDataFromDocument);
+            document.getElementById('sendSelectedToEntryBtn')?.addEventListener('click', sendSelectedScanRowsToManualEntry);
+            
+            // Manual entry
+            document.getElementById('addItemRowBtn').addEventListener('click', addItemRow);
+            document.getElementById('addItemBtn').addEventListener('click', addItemsToStock);
+            document.getElementById('addCategoryBtn').addEventListener('click', addNewCategory);
+            
+            // Final submission
+            document.getElementById('submitDocumentBtn').addEventListener('click', submitAllItems);
+            
+            // Column selection for PDF scanning
+            document.querySelectorAll('.column-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    this.classList.toggle('selected');
+                    const column = this.getAttribute('data-column');
+                    if (this.classList.contains('selected')) {
+                        if (!selectedColumns.includes(column)) {
+                            selectedColumns.push(column);
+                        }
+                    } else {
+                        selectedColumns = selectedColumns.filter(c => c !== column);
+                    }
+                });
+            });
+            
+            // Category tabs
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.getAttribute('data-category');
+                    
+                    document.querySelectorAll('.stock-category').forEach(cat => {
+                        cat.classList.remove('active');
+                    });
+                    document.getElementById(`${currentCategory}-stock`).classList.add('active');
+                    
+                    updateStockTable();
+                });
+            });
+            
+            // PDF area selection
+            const pdfViewer = document.getElementById('pdfViewer');
+            pdfViewer.addEventListener('mousedown', startAreaSelection);
+            pdfViewer.addEventListener('mousemove', updateAreaSelection);
+            pdfViewer.addEventListener('mouseup', endAreaSelection);
+        });
+
+        function searchItems() {
+            const searchTerm = this.value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (searchTerm.length < 2) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            const filteredItems = itemDatabase.filter(item => 
+                item.description.toLowerCase().includes(searchTerm) ||
+                item.category.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredItems.length > 0) {
+                resultsContainer.innerHTML = filteredItems.map(item => `
+                    <div class="search-item" data-id="${item.id}">
+                        <strong>${item.description}</strong><br>
+                        <small>${item.unit} | $${item.price} | ${item.category}</small>
+                    </div>
+                `).join('');
+                
+                resultsContainer.style.display = 'block';
+                
+                document.querySelectorAll('.search-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const itemId = parseInt(this.getAttribute('data-id'));
+                        const selectedItem = itemDatabase.find(i => i.id === itemId);
+                        addItemToManualEntry(selectedItem);
+                        document.getElementById('itemSearch').value = '';
+                        resultsContainer.style.display = 'none';
+                    });
+                });
+            } else {
+                resultsContainer.innerHTML = '<div class="search-item">No items found</div>';
+                resultsContainer.style.display = 'block';
+            }
+        }
+
+        function filterStockItems() {
+            const searchTerm = this.value.toLowerCase();
+            updateStockTable(searchTerm);
+        }
+
+        function addItemToManualEntry(item) {
+            const tbody = document.getElementById('multiEntryBody');
+            const newRow = document.createElement('tr');
+            const rowNumber = tbody.children.length + 1;
+            
+            newRow.innerHTML = `
+                <td>${rowNumber}</td>
+                <td><input type="text" class="form-control" value="${item.description}"></td>
+                <td><input type="number" class="form-control" value="1" min="1"></td>
+                <td><input type="text" class="form-control" value="${item.unit}"></td>
+                <td><input type="number" class="form-control" value="${item.price}" step="0.01"></td>
+                <td>
+                    <select class="form-control category-select">
+                        <option value="${item.category}">${formatCategory(item.category)}</option>
+                        ${generateCategoryOptions(item.category)}
+                    </select>
+                </td>
+                <td><button class="btn small danger" onclick="removeItemRow(this)">Remove</button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+        }
+
+        function formatCategory(category) {
+            return category.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function generateCategoryOptions(currentCategory) {
+            const categories = ["flour", "cooking_oil", "sugar", "rice", "canned_goods", "spices"];
+            return categories
+                .filter(cat => cat !== currentCategory)
+                .map(cat => `<option value="${cat}">${formatCategory(cat)}</option>`)
+                .join('');
+        }
+
+        function addItemRow() {
+            const tbody = document.getElementById('multiEntryBody');
+            const newRow = document.createElement('tr');
+            const rowNumber = tbody.children.length + 1;
+            
+            newRow.innerHTML = `
+                <td>${rowNumber}</td>
+                <td><input type="text" class="form-control" placeholder="Description"></td>
+                <td><input type="number" class="form-control" placeholder="Qty" min="1" value="1"></td>
+                <td><input type="text" class="form-control" placeholder="Unit"></td>
+                <td><input type="number" class="form-control" placeholder="Price" step="0.01"></td>
+                <td>
+                    <select class="form-control category-select">
+                        <option value="flour">Flour</option>
+                        <option value="cooking_oil">Cooking Oil</option>
+                        <option value="sugar">Sugar</option>
+                        <option value="rice">Rice</option>
+                    </select>
+                </td>
+                <td><button class="btn small danger" onclick="removeItemRow(this)">Remove</button></td>
+            `;
+            
+            tbody.appendChild(newRow);
+        }
+
+        function removeItemRow(button) {
+            const row = button.closest('tr');
+            row.remove();
+            updateRowNumbers();
+        }
+
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('#multiEntryBody tr');
+            rows.forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+        }
+
+        function addItemsToStock() {
+            const rows = document.querySelectorAll('#multiEntryBody tr');
+            if (rows.length === 0) {
+                alert('No items to add');
+                return;
+            }
+            
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                const select = row.querySelector('select');
+                
+                const item = {
+                    description: inputs[0].value.trim(),
+                    quantity: parseInt(inputs[1].value) || 1,
+                    unit: inputs[2].value.trim(),
+                    price: parseFloat(inputs[3].value) || 0,
+                    category: select.value
+                };
+                
+                if (item.description) {
+                    stockItems.push(item);
+                }
+            });
+            
+            updateStockTable();
+            document.getElementById('multiEntryBody').innerHTML = '';
+            addItemRow(); // Add a new empty row
+        }
+
+        function updateStockTable(searchTerm = '') {
+            const filteredItems = stockItems.filter(item => {
+                const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesCategory = currentCategory === "all" || item.category === currentCategory;
+                return matchesSearch && matchesCategory;
+            });
+            
+            // Update all stock view
+            const allStockBody = document.getElementById('allStockBody');
+            allStockBody.innerHTML = filteredItems.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.description}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.unit}</td>
+                    <td>${item.price}</td>
+                    <td>${formatCategory(item.category)}</td>
+                    <td><button class="btn small danger" onclick="deleteStockItem(${stockItems.indexOf(item)})">Delete</button></td>
+                </tr>
+            `).join('');
+            
+            // Update category-specific views
+            const categories = ["flour", "cooking_oil", "sugar", "rice"];
+            categories.forEach(category => {
+                const categoryItems = stockItems.filter(item => 
+                    item.category === category && 
+                    item.description.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                
+                const categoryBody = document.getElementById(`${category}-stock`).querySelector('tbody');
+                categoryBody.innerHTML = categoryItems.map((item, index) => `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.description}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.unit}</td>
+                        <td>${item.price}</td>
+                        <td><button class="btn small danger" onclick="deleteStockItem(${stockItems.indexOf(item)})">Delete</button></td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        function deleteStockItem(index) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                stockItems.splice(index, 1);
+                updateStockTable(document.getElementById('stockSearch').value);
+            }
+        }
+
+        function addNewCategory() {
+            const newCategory = prompt('Enter new category name:');
+            if (newCategory) {
+                const formattedCat = newCategory.toLowerCase().replace(/\s+/g, '_');
+                
+                // Add to category filter dropdown
+                const filter = document.getElementById('categoryFilter');
+                if (!Array.from(filter.options).some(opt => opt.value === formattedCat)) {
+                    const option = document.createElement('option');
+                    option.value = formattedCat;
+                    option.textContent = newCategory;
+                    filter.appendChild(option);
+                }
+                
+                // Add to category tabs
+                const tabsContainer = document.querySelector('.category-tabs');
+                if (!document.querySelector(`.category-tab[data-category="${formattedCat}"]`)) {
+                    const tab = document.createElement('div');
+                    tab.className = 'category-tab';
+                    tab.setAttribute('data-category', formattedCat);
+                    tab.textContent = newCategory;
+                    tab.addEventListener('click', function() {
+                        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        currentCategory = this.getAttribute('data-category');
+                        
+                        document.querySelectorAll('.stock-category').forEach(cat => {
+                            cat.classList.remove('active');
+                        });
+                        document.getElementById(`${currentCategory}-stock`).classList.add('active');
+                        
+                        updateStockTable();
+                    });
+                    
+                    // Insert before the "All" tab
+                    tabsContainer.insertBefore(tab, tabsContainer.firstChild.nextSibling);
+                }
+                
+                // Add to manual entry category selects
+                document.querySelectorAll('.category-select').forEach(select => {
+                    if (!Array.from(select.options).some(opt => opt.value === formattedCat)) {
+                        const option = document.createElement('option');
+                        option.value = formattedCat;
+                        option.textContent = newCategory;
+                        select.appendChild(option);
+                    }
+                });
+                
+                // Add new stock category section
+                const stockCategories = document.getElementById('stockCategories');
+                if (!document.getElementById(`${formattedCat}-stock`)) {
+                    const newCategoryDiv = document.createElement('div');
+                    newCategoryDiv.className = 'stock-category';
+                    newCategoryDiv.id = `${formattedCat}-stock`;
+                    newCategoryDiv.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="${formattedCat}StockBody"></tbody>
+                        </table>
+                    `;
+                    stockCategories.appendChild(newCategoryDiv);
+                }
+            }
+        }
+
+        function handleDocumentUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            uploadedFile = file;
+            const viewer = document.getElementById('pdfViewer');
+            const isImage = file.type.startsWith('image/');
+
+            if (isImage) {
+                const url = URL.createObjectURL(file);
+                viewer.innerHTML = `
+                    <h4>Image Preview</h4>
+                    <img id="uploadedImage" src="${url}" alt="Uploaded" style="max-width:100%; height:auto; display:block; border:1px solid #ccc;" />
+                    <p style="margin-top: 10px;">Click and drag over the image to select the table area to scan.</p>
+                `;
+            } else {
+                // Simulated PDF preview (replace with PDF.js in production)
+                viewer.innerHTML = `
+                    <h4>Sample PDF Preview (Simulation)</h4>
+                    <p>In a real application, the actual PDF would be displayed here.</p>
+                    <div style="margin-top: 20px; border: 1px solid #ccc; padding: 10px;">
+                        <p><strong>Sample Table in PDF:</strong></p>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <th style="border: 1px solid #000; padding: 5px;">Item</th>
+                                <th style="border: 1px solid #000; padding: 5px;">Qty</th>
+                                <th style="border: 1px solid #000; padding: 5px;">Unit</th>
+                                <th style="border: 1px solid #000; padding: 5px;">Price</th>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #000; padding: 5px;">Wheat Flour 5kg</td>
+                                <td style="border: 1px solid #000; padding: 5px;">20</td>
+                                <td style="border: 1px solid #000; padding: 5px;">bag</td>
+                                <td style="border: 1px solid #000; padding: 5px;">25.99</td>
+                            </tr>
+                            <tr>
+                                <td style="border: 1px solid #000; padding: 5px;">Vegetable Oil 1L</td>
+                                <td style="border: 1px solid #000; padding: 5px;">15</td>
+                                <td style="border: 1px solid #000; padding: 5px;">bottle</td>
+                                <td style="border: 1px solid #000; padding: 5px;">12.50</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <p style="margin-top: 20px;">Click and drag to select the table area to scan.</p>
+                `;
+            }
+            document.getElementById('scanControls').style.display = 'block';
+        }
+
+        function startScanning() {
+            document.getElementById('scanProgress').style.display = 'block';
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                document.getElementById('scanPercentage').textContent = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    document.getElementById('scanProgress').style.display = 'none';
+                    
+                    // Automatically extract data after scanning is complete
+                    extractDataFromPDF();
+                }
+            }, 200);
+        }
+
+        function startAreaSelection(e) {
+            isSelectingArea = true;
+            const rect = e.target.getBoundingClientRect();
+            selectionStart = {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+            
+            if (currentHighlight) {
+                currentHighlight.remove();
+            }
+            
+            currentHighlight = document.createElement('div');
+            currentHighlight.className = 'pdf-highlight';
+            currentHighlight.style.left = selectionStart.x + 'px';
+            currentHighlight.style.top = selectionStart.y + 'px';
+            document.getElementById('pdfViewer').appendChild(currentHighlight);
+        }
+
+        function updateAreaSelection(e) {
+            if (!isSelectingArea) return;
+            
+            const rect = e.target.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+            
+            const width = currentX - selectionStart.x;
+            const height = currentY - selectionStart.y;
+            
+            currentHighlight.style.width = Math.abs(width) + 'px';
+            currentHighlight.style.height = Math.abs(height) + 'px';
+            
+            if (width < 0) {
+                currentHighlight.style.left = currentX + 'px';
+            }
+            if (height < 0) {
+                currentHighlight.style.top = currentY + 'px';
+            }
+        }
+
+        function endAreaSelection() {
+            isSelectingArea = false;
+        }
+
+        async function extractDataFromDocument() {
+            if (selectedColumns.length === 0) {
+                alert('Please select at least one column to extract');
+                return;
+            }
+            
+            if (!uploadedFile) {
+                alert('Please upload an image or PDF document first');
+                return;
+            }
+            
+            // Show progress UI
+            document.getElementById('scanProgress').style.display = 'block';
+            document.getElementById('scanPercentage').textContent = '0%';
+            
+            try {
+                const text = await performOCR(uploadedFile, pct => {
+                    document.getElementById('scanPercentage').textContent = Math.max(0, Math.min(100, Math.round(pct))) + '%';
+                });
+                const parsed = parseExtractedTextToItems(text);
+                lastScanExtracted = parsed;
+                renderScanResults(parsed);
+            } catch (err) {
+                console.error(err);
+                alert('OCR failed. Please try again with a clear photo or PDF.');
+            } finally {
+                document.getElementById('scanProgress').style.display = 'none';
+            }
+        }
+
+        // Backward compatibility if any references remain
+        function extractDataFromPDF() { return extractDataFromDocument(); }
+
+        async function performOCR(file, onProgress) {
+            const isImage = file.type.startsWith('image/');
+            if (isImage) {
+                // Prefer highlighted crop if available
+                const cropped = await getImageCropFromViewer(file);
+                const imageForOCR = cropped || file;
+                const result = await Tesseract.recognize(imageForOCR, 'eng', {
+                    logger: m => {
+                        if (m.status === 'recognizing text' && onProgress) {
+                            onProgress(m.progress * 100);
+                        }
+                    }
+                });
+                return result.data.text || '';
+            }
+
+            // PDF: render first page to canvas and OCR the bitmap
+            const arrayBuffer = await file.arrayBuffer();
+            // pdfjs global is pdfjsLib
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const result = await Tesseract.recognize(canvas, 'eng', {
+                logger: m => {
+                    if (m.status === 'recognizing text' && onProgress) {
+                        onProgress(m.progress * 100);
+                    }
+                }
+            });
+            return result.data.text || '';
+        }
+
+        async function getImageCropFromViewer(file) {
+            // Returns a Blob of the cropped area if a highlight exists and overlaps the image; otherwise null
+            try {
+                const img = document.getElementById('uploadedImage');
+                if (!img) return null;
+                if (!currentHighlight) return null;
+                await new Promise(r => { if (img.complete) r(); else img.onload = r; });
+
+                const imgRect = img.getBoundingClientRect();
+                const hiRect = currentHighlight.getBoundingClientRect();
+                // Compute intersection
+                const left = Math.max(imgRect.left, hiRect.left);
+                const top = Math.max(imgRect.top, hiRect.top);
+                const right = Math.min(imgRect.right, hiRect.right);
+                const bottom = Math.min(imgRect.bottom, hiRect.bottom);
+                const width = Math.max(0, right - left);
+                const height = Math.max(0, bottom - top);
+                if (width < 5 || height < 5) return null;
+
+                // Map to image natural pixels
+                const scaleX = img.naturalWidth / imgRect.width;
+                const scaleY = img.naturalHeight / imgRect.height;
+                const sx = (left - imgRect.left) * scaleX;
+                const sy = (top - imgRect.top) * scaleY;
+                const sw = width * scaleX;
+                const sh = height * scaleY;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.floor(sw));
+                canvas.height = Math.max(1, Math.floor(sh));
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+                const blob = await new Promise(res => canvas.toBlob(b => res(b), 'image/png'));
+                return blob;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function parseExtractedTextToItems(text) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const items = [];
+            for (const line of lines) {
+                // Heuristic: find at least two numbers (qty, price). Unit is a nearby word.
+                const numbers = [...line.matchAll(/\d+(?:[\.,]\d+)?/g)].map(m => m[0]);
+                if (numbers.length < 2) continue;
+                const priceStr = numbers[numbers.length - 1];
+                const qtyStr = numbers[numbers.length - 2];
+                const price = parseFloat(priceStr.replace(',', '.'));
+                const quantity = parseFloat(qtyStr.replace(',', '.'));
+                if (isNaN(price) || isNaN(quantity)) continue;
+
+                // Try to infer unit as a token close to qty
+                const unitMatch = line.match(/\b(kg|g|l|ml|pcs?|piece|pack|bottle|carton|ctn|bag|box)\b/i);
+                const unit = unitMatch ? unitMatch[0].toLowerCase() : '';
+
+                // Description: everything before qty token occurrence
+                const qtyIndex = line.indexOf(qtyStr);
+                let description = qtyIndex > 0 ? line.slice(0, qtyIndex).trim() : line;
+                description = description.replace(/[\-:|]+$/,'').trim();
+
+                // Simple category guess
+                let category = '';
+                const lower = description.toLowerCase();
+                if (lower.includes('flour')) category = 'flour';
+                else if (lower.includes('oil')) category = 'cooking_oil';
+                else if (lower.includes('sugar')) category = 'sugar';
+                else if (lower.includes('rice')) category = 'rice';
+
+                const item = { description, quantity, unit, price, category };
+                items.push(item);
+            }
+
+            // Fallback: if nothing parsed, return one row with raw text
+            if (items.length === 0 && text.trim()) {
+                items.push({ description: text.slice(0, 120), quantity: '', unit: '', price: '', category: '' });
+            }
+            return items;
+        }
+
+        function renderScanResults(items) {
+            const panel = document.getElementById('scanResultsPanel');
+            const tbody = document.getElementById('scanResultsBody');
+            if (!panel || !tbody) return;
+
+            const required = ['description','quantity','unit','price','category'];
+            const rowsHtml = items.map((it, idx) => {
+                const missing = required.filter(k => !it[k] && it[k] !== 0);
+                const needsEntry = missing.length > 0;
+                const statusHtml = needsEntry
+                    ? `<span class="status-pill status-warn">Missing: ${missing.join(', ')}</span>`
+                    : `<span class="status-pill status-ok">Ready</span>`;
+                return `
+                    <tr class="${needsEntry ? 'needs-entry' : ''}">
+                        <td style="border:1px solid #ddd; padding:6px; text-align:center;"><input class="scan-row-check" type="checkbox" ${needsEntry ? 'checked' : ''} data-row="${idx}"></td>
+                        <td style="border:1px solid #ddd; padding:6px;">${it.description ?? ''}</td>
+                        <td style="border:1px solid #ddd; padding:6px;">${it.quantity ?? ''}</td>
+                        <td style="border:1px solid #ddd; padding:6px;">${it.unit ?? ''}</td>
+                        <td style="border:1px solid #ddd; padding:6px;">${it.price ?? ''}</td>
+                        <td style="border:1px solid #ddd; padding:6px;">${it.category ? formatCategory(it.category) : ''}</td>
+                        <td style="border:1px solid #ddd; padding:6px;">${statusHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.innerHTML = rowsHtml;
+            panel.style.display = 'block';
+
+            const selectAll = document.getElementById('selectAllScanRows');
+            if (selectAll) {
+                selectAll.checked = false;
+                selectAll.onchange = () => {
+                    document.querySelectorAll('.scan-row-check').forEach(cb => {
+                        cb.checked = selectAll.checked;
+                    });
+                };
+            }
+
+            // Attach button listener (in case DOM was just created)
+            const sendBtn = document.getElementById('sendSelectedToEntryBtn');
+            if (sendBtn) {
+                sendBtn.onclick = sendSelectedScanRowsToManualEntry;
+            }
+        }
+
+        function sendSelectedScanRowsToManualEntry() {
+            const checks = Array.from(document.querySelectorAll('.scan-row-check'));
+            if (checks.length === 0) return;
+
+            const selected = checks
+                .filter(cb => cb.checked)
+                .map(cb => parseInt(cb.getAttribute('data-row')))
+                .map(i => lastScanExtracted[i])
+                .filter(Boolean);
+
+            if (selected.length === 0) {
+                alert('No items selected. Tick the checkboxes to select items.');
+                return;
+            }
+
+            // Push selected into manual entry rows for user review/edits
+            selected.forEach(item => addItemToManualEntry({
+                id: 0,
+                description: item.description || '',
+                unit: item.unit || '',
+                price: item.price || 0,
+                category: item.category || 'flour'
+            }));
+
+            alert(`${selected.length} item(s) sent to Manual Entry. Review and click "Add Items to Stock".`);
+        }
+
+        async function submitAllItems() {
+            if (stockItems.length === 0) {
+                alert('No items to submit');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/submit_stock_items', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: stockItems })
+                });
+
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok || !data.success) {
+                    const msg = (data && data.message) ? data.message : 'Failed to submit items';
+                    alert(msg);
+                    return;
+                }
+
+                // Clear local state and refresh table
+                stockItems = [];
+                updateStockTable();
+
+                // Redirect to user receipt page
+                window.location.href = '/user/receipt';
+            } catch (err) {
+                console.error('Error submitting stock items:', err);
+                alert('Error submitting stock items. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "id": "RCPT-4",
+  "date": "2025-10-07 18:56:45.383931",
+  "customer_name": "",
+  "served_by": "dan",
+  "items": [
+    {
+      "product_id": 4,
+      "name": "satima",
+      "quantity": 2,
+      "unit_price": 14000.01
+    }
+  ],
+  "grand_total": 0,
+  "type": "receipt_sale",
+  "status": "completed"
+}

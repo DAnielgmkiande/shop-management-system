@@ -1,0 +1,22 @@
+{
+  "id": 4,
+  "orderId": "ORD-20251016100646",
+  "customer": "john",
+  "phone": "",
+  "email": "john@gmail.com",
+  "items": [
+    {
+      "name": "lea",
+      "category": "maize flour",
+      "price": 2100
+    },
+    {
+      "name": "lea",
+      "category": "maize flour",
+      "price": 2100
+    }
+  ],
+  "total_items": 2,
+  "total_amount": 4200.0,
+  "date": "2025-10-16 13:06:46"
+}

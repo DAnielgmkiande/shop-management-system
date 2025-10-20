@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cash Sales Receipt</title>
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --border-color: #ddd;
+      --highlight-color: #f2f2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      max-width: 500px;
+      margin: 20px auto;
+      background: #e4e6df;
+      border: 1px dashed var(--primary-color);
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin: 0 0 20px 0;
+      color: var(--primary-color);
+      border-bottom: 1px dashed var(--primary-color);
+      padding-bottom: 10px;
+    }
+    .receipt-header {
+      display: flex; justify-content: space-between; margin-bottom: 15px;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .receipt-info { font-size: 14px; }
+    .customer-info {
+      margin-bottom: 15px; padding: 10px;
+      background-color: var(--highlight-color); border-radius: 4px;
+    }
+    .customer-info input {
+      width: 100%; padding: 5px; border: 1px solid var(--border-color); margin-bottom: 5px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { background-color: var(--highlight-color); font-weight: bold; }
+    input[type="text"], input[type="number"] {
+      width: 100%; padding: 5px; border: 1px solid var(--border-color);
+      font-family: inherit; background: white;
+    }
+    input[type="number"] { text-align: right; }
+    .hint { font-size: 11px; color: #666; margin-top: 3px; }
+    .total-row td { font-weight: bold; border-top: 2px solid var(--primary-color); border-bottom: none; }
+    .thank-you { text-align: center; margin: 20px 0; font-style: italic; font-weight: bold; order: 1; }
+    .footer-info { font-size: 12px; text-align: center; margin-top: 10px; border-top: 1px dashed var(--primary-color); padding-top: 10px; order: 2; }
+    .receipt-container { display: flex; flex-direction: column; }
+    .buttons {
+      display: flex; justify-content: space-between; margin-top: 20px;
+      flex-wrap: wrap; gap: 10px; order: 0;
+    }
+    button {
+      padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer;
+      font-family: inherit; font-weight: bold; transition: all 0.2s; flex: 1; min-width: 100px;
+    }
+    .btn-add { background-color: #27ae60; color: white; }
+    .btn-save { background-color: var(--secondary-color); color: white; }
+    .btn-print { background-color: #7f8c8d; color: white; }
+    .btn-delete { background-color: #e74c3c; color: white; padding: 3px 8px; font-size: 12px; }
+    .btn-clear { background-color: #f39c12; color: white; }
+    .btn-logout { background-color: #c0392b; color: white; }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    .muted { color: #666; font-size: 12px; }
+    @media print {
+      .buttons, .btn-delete { display: none; }
+      body { border: none; box-shadow: none; padding: 10px; }
+      input { border: none; background: transparent; }
+      .customer-info { background-color: transparent; padding: 0; }
+      .thank-you, .footer-info { display: block; }
+      .hint { display: none; }
+    }
+    @media (max-width: 480px) {
+      body { padding: 10px; margin: 10px; }
+      .buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-container">
+    <h2>Cash Sales Receipt</h2>
+
+    <div class="receipt-header">
+      <div class="receipt-info">Date: <span id="currentDate"></span></div>
+      <div class="receipt-info">Time: <span id="currentTime"></span></div>
+      <div class="receipt-info">
+        Receipt #:
+        <input type="text" id="receiptNumber" placeholder="0001" style="width: 80px;">
+      </div>
+    </div>
+
+    <div class="customer-info">
+      <div>
+        <label for="customerName">Customer Name:</label>
+        <input type="text" id="customerName" placeholder="Enter customer name">
+      </div>
+      <div>
+        <label for="servedBy">Served By:</label>
+        <input type="text" id="servedBy" value="{{ username }}" readonly>
+      </div>
+      <div class="hint">Tip: start typing an item name below — it will autocomplete from current stock.</div>
+    </div>
+
+    <!-- Datalist for stock names -->
+    <datalist id="stockList"></datalist>
+
+    <table id="receiptTable">
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th style="width:80px;">Qty</th>
+          <th style="width:100px;">Price</th>
+          <th style="width:100px;">Total</th>
+          <th style="width:60px;"></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="3">Grand Total</td>
+          <td id="grandTotal">Ksh 0.00</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="buttons">
+      <button class="btn-add" id="btnAdd">Add Item</button>
+      <button class="btn-save" id="btnSave">Save Receipt</button>
+      <button class="btn-print" id="btnPrint">Print Receipt</button>
+      <button class="btn-clear" id="btnClear">Clear</button>
+      <button class="btn-logout" onclick="window.location.href='/logout'">Logout</button>
+    </div>
+
+    <div class="thank-you">Thank you for your business!<br>Please come again!</div>
+    <div class="footer-info">For any inquiries, please contact us at (+254715890601)</div>
+  </div>
+
+  <script>
+    // ---- State ----
+    let stock = [];                         // [{id, description, category, quantity, unit_price}]
+    const stockNameToItem = new Map();      // name -> item
+    const currencyLabel = "Ksh";
+
+    // ---- Date / Time ----
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('currentDate').textContent = now.toLocaleDateString();
+      document.getElementById('currentTime').textContent = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 60000);
+
+    // ---- DOM Ready ----
+    document.addEventListener('DOMContentLoaded', async function () {
+      // Wire buttons
+      document.getElementById('btnAdd').addEventListener('click', addItem);
+      document.getElementById('btnSave').addEventListener('click', saveReceipt);
+      document.getElementById('btnPrint').addEventListener('click', printReceipt);
+      document.getElementById('btnClear').addEventListener('click', clearReceipt);
+
+      // Load stock from backend, then add the first empty row
+      await loadStock();
+      addItem();
+    });
+    // ---- Find stock item by name (case-insensitive, prefix fallback) ----
+    function resolveStockItemByName(name) {
+      if (!name) return undefined;
+      // Direct match first
+      let item = stockNameToItem.get(name);
+      if (item) return item;
+      const lower = name.toLowerCase();
+      // Case-insensitive exact match
+      for (const [k, v] of stockNameToItem.entries()) {
+        if (k.toLowerCase() === lower) return v;
+      }
+      // Prefix match fallback
+      for (const [k, v] of stockNameToItem.entries()) {
+        if (k.toLowerCase().startsWith(lower)) return v;
+      }
+      return undefined;
+    }
+
+
+    // ---- Load stock for autocompletion and validation ----
+    async function loadStock() {
+      try {
+        const res = await fetch('/api/stock');
+        if (!res.ok) throw new Error('Failed to load stock');
+        stock = await res.json();
+
+        // Build lookup and datalist
+        stockNameToItem.clear();
+        const dl = document.getElementById('stockList');
+        dl.innerHTML = '';
+        stock.forEach(item => {
+          stockNameToItem.set(item.description, item);
+          const opt = document.createElement('option');
+          opt.value = item.description; // datalist cannot carry ids; we map name->item
+          dl.appendChild(opt);
+        });
+      } catch (err) {
+        console.error(err);
+        alert('Could not load stock from server. Please check your connection.');
+      }
+    }
+
+    // ---- Row helpers ----
+    function addItem() {
+      const tbody = document.getElementById('itemsBody');
+      const row = document.createElement('tr');
+
+      row.innerHTML = `
+        <td>
+          <input type="text" placeholder="Item name" class="item-name" list="stockList" />
+          <select class="item-unit">
+            <option value="piece">piece</option>
+            <option value="dozen">dozen</option>
+            <option value="ctn">ctn</option>
+            <option value="bail">bail</option>
+            <option value="auter">auter</option>
+            <option value="bag">bag</option>
+            <option value="case">case</option>
+          </select>
+          <div class="muted stock-hint"></div>
+        </td>
+        <td><input type="number" min="1" value="1" step="1" class="item-qty" /></td>
+        <td>
+          <input type="number" min="0" value="0.00" step="0.01" class="item-price" />
+          <select class="pieces-per-unit" title="Divide price by this number">
+            <option value="1">divide by 1</option>
+            <option value="2">divide by 2</option>
+            <option value="6">divide by 6</option>
+            <option value="12">divide by 12</option>
+            <option value="24">divide by 24</option>
+          </select>
+        </td>
+        <td class="item-total">${currencyLabel} 0.00</td>
+        <td><button class="btn-delete">X</button></td>
+      `;
+
+      tbody.appendChild(row);
+
+      // Events
+      const nameInput = row.querySelector('.item-name');
+      const qtyInput = row.querySelector('.item-qty');
+      const priceInput = row.querySelector('.item-price');
+      const unitSelect = row.querySelector('.item-unit');
+      const piecesSelect = row.querySelector('.pieces-per-unit');
+      const deleteBtn = row.querySelector('.btn-delete');
+
+      nameInput.addEventListener('change', () => onNameChange(row));
+      nameInput.addEventListener('input', () => onNameChange(row));
+      qtyInput.addEventListener('input', () => calculateRowTotal(row));
+      priceInput.addEventListener('input', () => calculateRowTotal(row));
+      piecesSelect.addEventListener('change', () => calculateRowTotal(row));
+      unitSelect.addEventListener('change', () => { syncPiecesSelect(row); calculateRowTotal(row); });
+      deleteBtn.addEventListener('click', () => deleteRow(row));
+
+      nameInput.focus();
+      updateGrandTotal();
+    }
+
+    function deleteRow(row) {
+      const tbody = document.getElementById('itemsBody');
+      if (tbody.querySelectorAll('tr').length > 1) {
+        row.remove();
+        updateGrandTotal();
+      } else {
+        alert("You need to have at least one item in the receipt.");
+      }
+    }
+
+    function onNameChange(row) {
+      const nameInput = row.querySelector('.item-name');
+      const hint = row.querySelector('.stock-hint');
+      const priceInput = row.querySelector('.item-price');
+      const qtyInput = row.querySelector('.item-qty');
+
+      const name = nameInput.value.trim();
+      const stockItem = resolveStockItemByName(name);
+
+      if (stockItem) {
+        // Autofill price if backend gave unit_price; otherwise leave as-is
+        const priceNum = Number(stockItem.unit_price);
+        if (Number.isFinite(priceNum)) {
+          priceInput.value = priceNum.toFixed(2);
+        }
+        hint.textContent = `Available: ${stockItem.quantity}`;
+      } else {
+        hint.textContent = `Not in stock list`;
+      }
+
+      // Clamp qty to available
+      clampQtyToAvailable(qtyInput, stockItem);
+      calculateRowTotal(row);
+    }
+
+    function syncPiecesSelect(row) {
+      const unit = (row.querySelector('.item-unit')?.value || '').toLowerCase();
+      const piecesSelect = row.querySelector('.pieces-per-unit');
+      if (!piecesSelect) return;
+      // Map common units to default pieces-per-unit. Leave others unchanged so user can choose.
+      if (unit === 'piece') {
+        piecesSelect.value = '1';
+      } else if (unit === 'dozen') {
+        piecesSelect.value = '12';
+      }
+    }
+
+    function clampQtyToAvailable(qtyInput, stockItem) {
+      const q = parseInt(qtyInput.value || '0', 10);
+      if (stockItem && Number.isFinite(stockItem.quantity) && q > stockItem.quantity) {
+        qtyInput.value = stockItem.quantity;
+      }
+    }
+
+    function calculateRowTotal(row) {
+      const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+      const price = parseFloat(row.querySelector('.item-price').value) || 0;
+      const divisor = parseInt(row.querySelector('.pieces-per-unit')?.value || '1', 10) || 1;
+      const effectiveUnitPrice = price / (divisor || 1);
+      const total = qty * effectiveUnitPrice;
+      row.querySelector(".item-total").textContent = `${currencyLabel} ${total.toFixed(2)}`;
+      updateGrandTotal();
+    }
+
+    function updateGrandTotal() {
+      const totals = document.querySelectorAll(".item-total");
+      let grand = 0;
+      totals.forEach(td => {
+        const num = parseFloat(td.textContent.replace(`${currencyLabel}`, '').trim()) || 0;
+        grand += num;
+      });
+      document.getElementById("grandTotal").textContent = `${currencyLabel} ${grand.toFixed(2)}`;
+    }
+
+    // ---- Save / Submit ----
+    async function saveReceipt() {
+      // Validate header
+      const receiptNumber = document.getElementById("receiptNumber").value || "0000";
+      const date = document.getElementById("currentDate").textContent;
+      const time = document.getElementById("currentTime").textContent;
+      const customerName = document.getElementById("customerName").value.trim();
+      const servedBy = document.getElementById("servedBy").value;
+
+      if (!customerName) {
+        alert("Please enter the customer name.");
+        document.getElementById("customerName").focus();
+        return;
+      }
+
+      // Build items, validate per-row
+      const rows = Array.from(document.querySelectorAll("#itemsBody tr"));
+      let items = [];
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const name = row.querySelector(".item-name").value.trim();
+        const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+        const price = parseFloat(row.querySelector(".item-price").value) || 0;
+        const unit = (row.querySelector('.item-unit')?.value || '').trim();
+        const divisor = parseInt(row.querySelector('.pieces-per-unit')?.value || '1', 10) || 1;
+        const effectiveUnitPrice = price / (divisor || 1);
+        const lineTotal = qty * effectiveUnitPrice;
+
+        if (!name || price <= 0 || qty <= 0) continue;
+
+        const stockItem = stockNameToItem.get(name);
+        if (!stockItem) {
+          alert(`"${name}" is not a valid stock item. Please select an item from the suggestions.`);
+          row.querySelector(".item-name").focus();
+          return;
+        }
+        if (qty > stockItem.quantity) {
+          alert(`Not enough stock for "${name}". Available: ${stockItem.quantity}`);
+          row.querySelector(".item-qty").focus();
+          return;
+        }
+
+        items.push({
+          product_id: stockItem.id,
+          name: stockItem.description,
+          quantity: qty,
+          unit,
+          unit_price: price,
+          price_divisor: divisor,
+          effective_unit_price: Number(effectiveUnitPrice.toFixed(2)),
+          line_total: Number(lineTotal.toFixed(2))
+        });
+      }
+
+      if (items.length === 0) {
+        alert("Please enter at least one valid item with name, quantity and price.");
+        return;
+      }
+
+      const grandTotalNum = items.reduce((sum, it) => sum + (it.line_total || (it.quantity * (it.unit_price / (it.price_divisor || 1)))), 0);
+
+      const payload = {
+        receiptNumber,
+        date,
+        time,
+        customerName,
+        servedBy,
+        items,
+        grandTotal: grandTotalNum
+      };
+
+      try {
+        const res = await fetch('/api/submit_receipt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const msg = data && data.message ? data.message : 'Error saving receipt';
+          alert(msg);
+          return;
+        }
+
+        // Optional: create a local text copy (same UX you had)
+        createDownloadableCopy({
+          ...payload,
+          grandTotalText: `${currencyLabel} ${grandTotalNum.toFixed(2)}`
+        });
+
+        alert(data.message || 'Receipt saved. Stock updated.');
+        await loadStock();   // refresh availability after deduction
+        clearItemsOnly();    // keep header data
+      } catch (err) {
+        console.error(err);
+        alert('Failed to save receipt. Please try again.');
+      }
+    }
+
+    function createDownloadableCopy(receipt) {
+      let txt = `CASH SALES RECEIPT\n`;
+      txt += `=============================\n`;
+      txt += `Receipt #: ${receipt.receiptNumber}\n`;
+      txt += `Date: ${receipt.date} at ${receipt.time}\n`;
+      txt += `Customer: ${receipt.customerName}\n`;
+      txt += `Served By: ${receipt.servedBy}\n`;
+      txt += `=============================\n\n`;
+      txt += `ITEM\t\tQTY\tPRICE\tTOTAL\n`;
+      receipt.items.forEach(it => {
+        const divisor = it.price_divisor || 1;
+        const effPrice = (it.effective_unit_price != null ? it.effective_unit_price : (it.unit_price / divisor));
+        const total = (it.line_total != null ? it.line_total : (it.quantity * effPrice));
+        txt += `${it.name}${it.unit ? ' ('+it.unit+')' : ''}\t${it.quantity}\t${currencyLabel} ${effPrice.toFixed(2)}\t${currencyLabel} ${total.toFixed(2)}\n`;
+      });
+      txt += `\n=============================\n`;
+      txt += `GRAND TOTAL:\t\t${currencyLabel} ${receipt.grandTotal.toFixed(2)}\n`;
+      txt += `=============================\n\n`;
+      txt += `Thank you for your business!\n`;
+      txt += `Please come again!\n\n`;
+      txt += `For any inquiries, please contact us at (+254715890601)\n`;
+
+      const blob = new Blob([txt], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `receipt_${receipt.receiptNumber}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ---- Print ----
+    async function printReceipt() {
+      const customerName = document.getElementById("customerName").value.trim();
+      if (!customerName) {
+        alert("Please enter the customer name before printing.");
+        document.getElementById("customerName").focus();
+        return;
+      }
+      // Ensure at least one valid item exists
+      const rows = Array.from(document.querySelectorAll("#itemsBody tr"));
+      const hasValid = rows.some(r => {
+        const name = r.querySelector(".item-name").value.trim();
+        const price = parseFloat(r.querySelector(".item-price").value) || 0;
+        return name && price > 0;
+      });
+      if (!hasValid) {
+        alert("Please enter at least one valid item with name and price before printing.");
+        return;
+      }
+
+      // Record receipt in stock removal system before printing
+      await recordReceiptForPrint();
+
+      // Temporarily show plain text values for print
+      const inputs = document.querySelectorAll('input[type="text"], input[type="number"]');
+      const originals = [];
+      inputs.forEach(input => {
+        originals.push({ element: input });
+        const span = document.createElement('span');
+        span.textContent = input.value;
+        span.className = 'print-value';
+        input.parentNode.insertBefore(span, input);
+        input.style.display = 'none';
+      });
+
+      window.print();
+
+      // Restore inputs
+      originals.forEach(o => {
+        const el = o.element;
+        const span = el.nextElementSibling;
+        if (span && span.className === 'print-value') span.remove();
+        el.style.display = '';
+      });
+    }
+
+    // ---- Record Receipt for Print ----
+    async function recordReceiptForPrint() {
+      // Validate header
+      const receiptNumber = document.getElementById("receiptNumber").value || "0000";
+      const date = document.getElementById("currentDate").textContent;
+      const time = document.getElementById("currentTime").textContent;
+      const customerName = document.getElementById("customerName").value.trim();
+      const servedBy = document.getElementById("servedBy").value;
+
+      // Build items, validate per-row
+      const rows = Array.from(document.querySelectorAll("#itemsBody tr"));
+      let items = [];
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const name = row.querySelector(".item-name").value.trim();
+        const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+        const price = parseFloat(row.querySelector(".item-price").value) || 0;
+        const unit = (row.querySelector('.item-unit')?.value || '').trim();
+        const divisor = parseInt(row.querySelector('.pieces-per-unit')?.value || '1', 10) || 1;
+        const effectiveUnitPrice = price / (divisor || 1);
+        const lineTotal = qty * effectiveUnitPrice;
+
+        if (!name || price <= 0 || qty <= 0) continue;
+
+        const stockItem = stockNameToItem.get(name);
+        if (!stockItem) {
+          continue; // Skip invalid items for print recording
+        }
+
+        items.push({
+          product_id: stockItem.id,
+          name: stockItem.description,
+          quantity: qty,
+          unit,
+          unit_price: price,
+          price_divisor: divisor,
+          effective_unit_price: Number(effectiveUnitPrice.toFixed(2)),
+          line_total: Number(lineTotal.toFixed(2))
+        });
+      }
+
+      if (items.length === 0) {
+        return; // No valid items to record
+      }
+
+      const grandTotalNum = items.reduce((sum, it) => sum + (it.line_total || (it.quantity * (it.unit_price / (it.price_divisor || 1)))), 0);
+
+      const payload = {
+        receiptNumber,
+        date,
+        time,
+        customerName,
+        servedBy,
+        items,
+        grandTotal: grandTotalNum
+      };
+
+      try {
+        const res = await fetch('/api/submit_receipt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          console.log('Receipt recorded for print');
+        }
+      } catch (err) {
+        console.error('Error recording receipt for print:', err);
+      }
+    }
+
+    // ---- Clear ----
+    function clearItemsOnly() {
+      document.getElementById('itemsBody').innerHTML = '';
+      addItem();
+      document.getElementById("grandTotal").textContent = `${currencyLabel} 0.00`;
+    }
+    function clearReceipt() {
+      document.getElementById('receiptNumber').value = '';
+      document.getElementById('customerName').value = '';
+      clearItemsOnly();
+    }
+  </script>
+</body>
+</html>

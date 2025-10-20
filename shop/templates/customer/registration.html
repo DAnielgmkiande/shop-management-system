@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #353232;
+            color: #f1ebeb;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .registration-form {
+            background-color: rgb(97, 126, 84);
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ced6df;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #f38d08;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px 15px;
+        }
+
+        .form-group {
+            flex: 1 0 200px;
+            padding: 0 10px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #faf8f8;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: red;
+        }
+
+        .id-upload {
+            border: 2px dashed #ddd;
+            padding: 20px;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .id-upload p {
+            margin-bottom: 15px;
+            color: #777;
+        }
+
+        .upload-preview {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .upload-item {
+            width: 45%;
+            margin-bottom: 15px;
+        }
+
+        .upload-item img {
+            max-width: 100%;
+            max-height: 150px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-register {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background-color: #2ecc71;
+        }
+
+        .btn-register:hover {
+            background-color: #27ae60;
+        }
+
+        .login-prompt {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-prompt a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .form-group {
+                flex: 1 0 100%;
+            }
+            
+            .upload-item {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <form id="registrationForm" class="registration-form" method="POST" enctype="multipart/form-data">
+            <h1>Customer Registration</h1>
+            
+            <!-- Personal Information Section -->
+            <div class="form-section">
+                <h2>Personal Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username" class="required-field">Username</label>
+                        <input type="text" id="username" name="username" required>
+                        <div class="error-message" id="usernameError">Please enter a username</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="firstName" class="required-field">First Name</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                        <div class="error-message" id="firstNameError">Please enter your first name</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName" class="required-field">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                        <div class="error-message" id="lastNameError">Please enter your last name</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email" class="required-field">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                        <div class="error-message" id="emailError">Please enter a valid email address</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" class="required-field">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" required>
+                        <div class="error-message" id="phoneError">Please enter a valid phone number</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="altPhone">Alternative Phone Number</label>
+                        <input type="tel" id="altPhone" name="altPhone">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Location Information Section -->
+            <div class="form-section">
+                <h2>Location Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="county" class="required-field">County</label>
+                        <select id="county" name="county" required>
+                            <option value="">Select County</option>
+                            <option value="nairobi">Nairobi</option>
+                            <option value="mombasa">Mombasa</option>
+                            <option value="kisumu">Kisumu</option>
+                            <option value="nakuru">Nakuru</option>
+                            <option value="eldoret">Eldoret</option>
+                        </select>
+                        <div class="error-message" id="countyError">Please select your county</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ward" class="required-field">Ward</label>
+                        <input type="text" id="ward" name="ward" required>
+                        <div class="error-message" id="wardError">Please enter your ward</div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location" class="required-field">Location</label>
+                        <input type="text" id="location" name="location" required>
+                        <div class="error-message" id="locationError">Please enter your location</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Information Section -->
+            <div class="form-section">
+                <h2>Account Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password" class="required-field">Password</label>
+                        <input type="password" id="password" name="password" required>
+                        <div class="error-message" id="passwordError">Password must be at least 8 characters</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword" class="required-field">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                        <div class="error-message" id="confirmPasswordError">Passwords do not match</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ID Upload Section -->
+            <div class="form-section">
+                <h2>ID Verification</h2>
+                <div class="id-upload">
+                    <p>Please upload clear photos of your ID (both front and back)</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="idFront" class="required-field">Front of ID</label>
+                            <input type="file" id="idFront" name="idFront" accept="image/*" required>
+                            <div class="error-message" id="idFrontError">Please upload front of your ID</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="idBack" class="required-field">Back of ID</label>
+                            <input type="file" id="idBack" name="idBack" accept="image/*" required>
+                            <div class="error-message" id="idBackError">Please upload back of your ID</div>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-preview">
+                        <div class="upload-item">
+                            <p>Front Preview</p>
+                            <img id="frontPreview" src="#" alt="Front ID Preview" style="display: none;">
+                        </div>
+                        <div class="upload-item">
+                            <p>Back Preview</p>
+                            <img id="backPreview" src="#" alt="Back ID Preview" style="display: none;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Terms and Conditions -->
+            <div class="form-section">
+                <div class="form-group">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms" class="required-field">I agree to the Terms and Conditions</label>
+                    <div class="error-message" id="termsError">You must agree to the terms</div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-register">Complete Registration</button>
+            
+            <div class="login-prompt">
+                <p>Already have an account? <a href="/customer/login">Login here</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Form validation
+        document.getElementById('registrationForm').addEventListener('submit', function(event) {
+            let isValid = true;
+
+            // Validate required fields
+            const requiredFields = [
+                'username', 'firstName', 'lastName', 'email', 'phone', 
+                'county', 'ward', 'location', 
+                'password', 'confirmPassword',
+                'idFront', 'idBack', 'terms'
+            ];
+
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                const errorElement = document.getElementById(`${field}Error`);
+                
+                if (!element.value || (element.type === 'checkbox' && !element.checked)) {
+                    errorElement.style.display = 'block';
+                    isValid = false;
+                } else {
+                    errorElement.style.display = 'none';
+                }
+            });
+
+            // Validate email format
+            const email = document.getElementById('email');
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                emailError.style.display = 'block';
+                isValid = false;
+            }
+
+            // Validate password match
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            
+            if (password.value.length < 8) {
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (password.value !== confirmPassword.value) {
+                confirmPasswordError.style.display = 'block';
+                isValid = false;
+            }
+
+            // If form is not valid, prevent submission
+            if (!isValid) {
+                event.preventDefault();
+            }
+            // If valid, allow form to submit to Flask backend
+        });
+
+        // Image preview for ID uploads
+        document.getElementById('idFront').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('frontPreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('idBack').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('backPreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Hide error messages when user starts typing
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                const errorId = `${this.id}Error`;
+                const errorElement = document.getElementById(errorId);
+                if (errorElement) {
+                    errorElement.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

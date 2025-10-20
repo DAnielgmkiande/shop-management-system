@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Management</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #7f8c8d;
+      --accent: #e74c3c;
+      --success: #27ae60;
+      --light-bg: #f5f7fa;
+      --white: #ffffff;
+      --gray-light: #ecf0f1;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+      --border-radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      background-color: var(--light-bg);
+      color: var(--primary);
+      padding: 2rem;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    /* Search and Filter */
+    .search-filter {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-bar {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .category-filter {
+      min-width: 200px;
+    }
+
+    .search-bar input,
+    .category-filter select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+    }
+
+    /* Button Styles */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--success);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background-color: #219653;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-danger {
+      background-color: var(--accent);
+      color: var(--white);
+    }
+
+    .btn-danger:hover {
+      background-color: #c0392b;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Scrollable Content */
+    .scrollable-content {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    /* Custom Scrollbar */
+    .scrollable-content::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .scrollable-content::-webkit-scrollbar-track {
+      background: var(--gray-light);
+      border-radius: 10px;
+    }
+
+    .scrollable-content::-webkit-scrollbar-thumb {
+      background: var(--secondary);
+      border-radius: 10px;
+    }
+
+    .scrollable-content::-webkit-scrollbar-thumb:hover {
+      background: #6c7a7b;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.75rem;
+    }
+
+    /* Product Card */
+    .product-card {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .product-image-container {
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      background-color: var(--gray-light);
+    }
+
+    .product-image {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: transform 0.5s ease;
+    }
+
+    .product-card:hover .product-image {
+      transform: scale(1.05);
+    }
+
+    .product-info {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-category {
+      display: inline-block;
+      background-color: var(--primary);
+      color: var(--white);
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-description {
+      color: var(--secondary);
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .product-price {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.5rem 0 1.5rem;
+    }
+
+    .product-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: auto;
+    }
+
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 500px;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+    }
+
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1em;
+    }
+
+    /* Image Preview */
+    .image-preview {
+      width: 100%;
+      height: 150px;
+      background-color: var(--gray-light);
+      border-radius: var(--border-radius);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .image-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .image-preview-placeholder {
+      color: var(--secondary);
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .file-input-label {
+      display: block;
+      padding: 0.75rem;
+      background-color: var(--gray-light);
+      border-radius: var(--border-radius);
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .file-input-label:hover {
+      background-color: #e0e0e0;
+    }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      background: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-sm);
+      grid-column: 1 / -1;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      color: var(--secondary);
+      margin-bottom: 1rem;
+    }
+
+    /* Bucket Styles */
+    .bucket-container {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      z-index: 1100;
+      background: var(--white);
+      border-radius: 50%;
+      box-shadow: var(--shadow-md);
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .bucket-container:hover {
+      box-shadow: var(--shadow-lg);
+      background: #f9f9f9;
+    }
+
+    .bucket-icon {
+      font-size: 2rem;
+      color: var(--primary);
+      position: relative;
+    }
+
+    .bucket-count {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      background: var(--accent);
+      color: var(--white);
+      border-radius: 50%;
+      font-size: 0.85rem;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border: 2px solid var(--white);
+    }
+
+    /* Bucket Modal */
+    .bucket-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .bucket-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .bucket-modal-content {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      width: 95%;
+      max-width: 500px;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .bucket-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .bucket-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      font-weight: bold;
+    }
+
+    .bucket-list {
+      margin-bottom: 1.5rem;
+    }
+
+    .bucket-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.75rem;
+    }
+
+    .bucket-item img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--green-light);
+    }
+
+    .bucket-item-info {
+      flex: 1;
+    }
+
+    .bucket-item-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .bucket-item-category {
+      font-size: 0.85rem;
+      color: var(--secondary);
+    }
+
+    .bucket-item-price {
+      font-weight: bold;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .bucket-remove-btn {
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      border-radius: 4px;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .bucket-remove-btn:hover {
+      background: #c0392b;
+    }
+
+    .bucket-submit-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--success);
+      color: var(--white);
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 0.5rem;
+    }
+
+    .bucket-submit-btn:hover {
+      background: #219653;
+    }
+
+    .bucket-empty {
+      text-align: center;
+      color: var(--secondary);
+      font-size: 1.1rem;
+      margin: 2rem 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      }
+
+      .bucket-container {
+        top: 1rem;
+        right: 1rem;
+        width: 48px;
+        height: 48px;
+      }
+
+      .bucket-icon {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .search-filter {
+        flex-direction: column;
+      }
+      
+      .product-actions {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Product Management</h1>
+      <button id="addBtn" class="btn btn-primary">
+        <span>+</span> Add Product
+      </button>
+    </header>
+
+    <div class="search-filter">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search products..." class="form-control">
+      </div>
+      <div class="category-filter">
+        <select id="categoryFilter" class="form-control">
+          <option value="">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Home">Home</option>
+          
+          <option value="Sports">Sports</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="scrollable-content">
+      <div class="product-grid" id="productGrid">
+        <!-- Products will be added here dynamically -->
+        <div class="empty-state">
+          <div class="empty-state-icon">📦</div>
+          <h3>No Products Added</h3>
+          <p>Click "Add Product" to get started</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bucket (Top Right Corner) -->
+  <div class="bucket-container" id="bucketContainer" title="View Selected Items">
+    <span class="bucket-icon" style="position:relative;">
+      🪣
+      <span class="bucket-count" id="bucketCount" style="display:none;">0</span>
+    </span>
+  </div>
+
+  <!-- Bucket Modal -->
+  <div class="bucket-modal" id="bucketModal">
+    <div class="bucket-modal-content">
+      <button class="bucket-close" id="bucketCloseBtn">&times;</button>
+      <div class="bucket-title">Selected Items</div>
+      <div class="bucket-list" id="bucketList"></div>
+      <button class="bucket-submit-btn" id="bucketSubmitBtn">Submit Order</button>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <button class="close">&times;</button>
+      <h2 class="modal-title">Add New Product</h2>
+      <form id="productForm">
+        <div class="form-group">
+          <label for="name">Product Name</label>
+          <input type="text" id="name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" class="form-control" required>
+            <option value="">Select a category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Home">Home</option>
+            <option value="Sports">Sports</option>
+
+            <option value="Other">Other</option>
+          </select>
+          <button type="button" id="addCategoryBtn" class="btn btn-secondary" style="margin-top:0.5rem;background:#2d9cdb;color:#fff;">
+            + Add New Category
+          </button>
+        </div>
+        <div class="form-group">
+          <label for="price">Price</label>
+          <input type="number" id="price" step="0.01" min="0" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Product Image</label>
+          <div class="image-preview" id="imagePreview">
+            <div class="image-preview-placeholder">No image selected</div>
+          </div>
+          <div class="file-input-wrapper">
+            <label for="image" class="file-input-label">Choose Image</label>
+            <input type="file" id="image" class="file-input" accept="image/*">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" class="form-control" required></textarea>
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary">Add Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // DOM Elements
+    const productGrid = document.getElementById('productGrid');
+    const addBtn = document.getElementById('addBtn');
+    const modal = document.getElementById('addModal');
+    const closeBtn = document.querySelector('.close');
+    const productForm = document.getElementById('productForm');
+    const imageInput = document.getElementById('image');
+    const imagePreview = document.getElementById('imagePreview');
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const categorySelect = document.getElementById('category');
+    const addCategoryBtn = document.getElementById('addCategoryBtn');
+
+    // Bucket Elements
+    const bucketContainer = document.getElementById('bucketContainer');
+    const bucketCount = document.getElementById('bucketCount');
+    const bucketModal = document.getElementById('bucketModal');
+    const bucketList = document.getElementById('bucketList');
+    const bucketCloseBtn = document.getElementById('bucketCloseBtn');
+    const bucketSubmitBtn = document.getElementById('bucketSubmitBtn');
+
+    // Product Data (would come from database in real app)
+    let products = [];
+    let selectedProducts = [];
+
+    // Modal Functions
+    function openModal() {
+      modal.classList.add('active');
+    }
+    
+    function closeModal() {
+      modal.classList.remove('active');
+      productForm.reset();
+      imagePreview.innerHTML = '<div class="image-preview-placeholder">No image selected</div>';
+    }
+    
+    // Image Preview
+    imageInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+          imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+        }
+        
+        reader.readAsDataURL(file);
+      } else {
+        imagePreview.innerHTML = '<div class="image-preview-placeholder">No image selected</div>';
+      }
+    });
+    
+    // Product Functions
+    function addProduct(product) {
+      products.push(product);
+      renderProducts();
+      closeModal();
+    }
+
+    // Category Management
+    function categoryExists(selectEl, value) {
+      const target = String(value).trim().toLowerCase();
+      for (let i = 0; i < selectEl.options.length; i++) {
+        if (String(selectEl.options[i].value).trim().toLowerCase() === target) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function appendCategoryIfMissing(selectEl, value, label) {
+      if (!categoryExists(selectEl, value)) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = label || value;
+        selectEl.appendChild(opt);
+      }
+    }
+
+    function handleAddNewCategory() {
+      let input = prompt('Enter new category name:');
+      if (input === null) return; // cancelled
+      input = input.trim();
+      if (!input) {
+        alert('Category name cannot be empty.');
+        return;
+      }
+
+      // Keep originals; just append if not present
+      appendCategoryIfMissing(categorySelect, input, input);
+      appendCategoryIfMissing(categoryFilter, input, input);
+
+      // Select newly added category in the add product form
+      categorySelect.value = input;
+
+      // Also select it in the top search dropdown and refresh
+      categoryFilter.value = input;
+      categoryFilter.dispatchEvent(new Event('change'));
+    }
+    
+    async function deleteProduct(index) {
+      if (confirm('Are you sure you want to delete this product?')) {
+        const prod = products[index];
+        
+        try {
+          const response = await fetch(`/admin/products/delete/${prod.id}`, {
+            method: 'POST'
+          });
+          
+          if (response.ok) {
+            // Product deleted successfully, reload the page
+            window.location.reload();
+          } else {
+            alert('Failed to delete product. Please try again.');
+          }
+        } catch (error) {
+          console.error('Error deleting product:', error);
+          alert('Error deleting product. Please try again.');
+        }
+      }
+    }
+    
+    function filterProducts() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const selectedCategory = categoryFilter.value;
+      
+      return products.filter(product => {
+        const matchesSearch = product.name.toLowerCase().includes(searchTerm) || 
+                            product.description.toLowerCase().includes(searchTerm);
+        const matchesCategory = selectedCategory === '' || product.category === selectedCategory;
+        return matchesSearch && matchesCategory;
+      });
+    }
+
+    // --- BUCKET LOGIC ---
+    function updateBucket() {
+      // Update count
+      if (selectedProducts.length > 0) {
+        bucketCount.style.display = '';
+        bucketCount.textContent = selectedProducts.length;
+      } else {
+        bucketCount.style.display = 'none';
+      }
+    }
+    function openBucketModal() {
+      renderBucketList();
+      bucketModal.classList.add('active');
+    }
+    function closeBucketModal() {
+      bucketModal.classList.remove('active');
+    }
+    function renderBucketList() {
+      if (selectedProducts.length === 0) {
+        bucketList.innerHTML = `<div class="bucket-empty">No items selected.</div>`;
+        bucketSubmitBtn.disabled = true;
+        bucketSubmitBtn.style.opacity = 0.6;
+        return;
+      }
+      bucketSubmitBtn.disabled = false;
+      bucketSubmitBtn.style.opacity = 1;
+      bucketList.innerHTML = selectedProducts.map((product, idx) => `
+        <div class="bucket-item">
+          <img src="${product.image}" alt="${product.name}">
+          <div class="bucket-item-info">
+            <div class="bucket-item-title">${product.name}</div>
+            <div class="bucket-item-category">${product.category}</div>
+            <div class="bucket-item-price">$${product.price.toFixed(2)}</div>
+          </div>
+          <button class="bucket-remove-btn" onclick="removeFromBucket(${products.indexOf(product)})">Remove</button>
+        </div>
+      `).join('');
+    }
+    // Remove from bucket
+    window.removeFromBucket = function(productIndex) {
+      const prod = products[productIndex];
+      selectedProducts = selectedProducts.filter(p => p !== prod);
+      updateBucket();
+      renderProducts();
+      renderBucketList();
+    }
+    // Add to bucket
+    window.selectProduct = function(productIndex) {
+      const prod = products[productIndex];
+      if (!selectedProducts.includes(prod)) {
+        selectedProducts.push(prod);
+        updateBucket();
+        renderProducts();
+      }
+    }
+    // Unselect from grid
+    window.unselectProduct = function(productIndex) {
+      const prod = products[productIndex];
+      selectedProducts = selectedProducts.filter(p => p !== prod);
+      updateBucket();
+      renderProducts();
+    }
+
+    // Submit order
+    bucketSubmitBtn.addEventListener('click', function() {
+      if (selectedProducts.length === 0) return;
+      if (confirm('Submit order for selected items?')) {
+        // Here you would send selectedProducts to backend
+        alert('Order submitted for ' + selectedProducts.length + ' item(s)!');
+        selectedProducts = [];
+        updateBucket();
+        renderProducts();
+        closeBucketModal();
+      }
+    });
+
+    // Product Card Rendering
+    function renderProducts() {
+      const filteredProducts = filterProducts();
+      
+      if (filteredProducts.length === 0) {
+        productGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h3>No Products Found</h3>
+            <p>Try adjusting your search or category filter</p>
+          </div>
+        `;
+        return;
+      }
+      
+      productGrid.innerHTML = filteredProducts.map((product, index) => {
+        const globalIndex = products.indexOf(product);
+        const isSelected = selectedProducts.includes(product);
+        return `
+        <div class="product-card" data-id="${index}">
+          <div class="product-image-container">
+            <img src="${product.image}" alt="${product.name}" class="product-image">
+          </div>
+          <div class="product-info">
+            <span class="product-category">${product.category}</span>
+            <h3 class="product-title">${product.name}</h3>
+            <p class="product-description">${product.description}</p>
+            <p class="product-price">$${product.price.toFixed(2)}</p>
+            <div class="product-actions">
+              <button class="btn btn-danger" onclick="deleteProduct(${globalIndex})">
+                Delete
+              </button>
+              <label class="btn btn-secondary" style="background:#6c757d;color:#fff;position:relative;overflow:hidden;">
+                Add Image
+                <input type="file" accept="image/*" style="position:absolute;left:0;top:0;opacity:0;width:100%;height:100%;cursor:pointer;" onchange="uploadProductImage(${globalIndex}, event)">
+              </label>
+              ${
+                isSelected
+                  ? `<button class="btn btn-secondary" style="background:#bbb;color:#fff;" onclick="unselectProduct(${globalIndex})">Unselect</button>`
+                  : `<button class="btn btn-primary" style="background:#2d9cdb;" onclick="selectProduct(${globalIndex})">Select</button>`
+              }
+            </div>
+          </div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    // Upload/Update product image
+    window.uploadProductImage = async function(productIndex, ev) {
+      try {
+        const fileInput = ev && ev.target;
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (!file) {
+          alert('Please choose an image file.');
+          return;
+        }
+        const product = products[productIndex];
+        if (!product || !product.id) {
+          alert('Invalid product.');
+          return;
+        }
+        const formData = new FormData();
+        formData.append('image', file);
+        const resp = await fetch(`/admin/products/${product.id}/image`, { method: 'POST', body: formData });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) {
+          throw new Error((data && data.message) || 'Failed to upload image');
+        }
+        // Bust cache by appending timestamp
+        const newUrl = data.image ? `${data.image}?t=${Date.now()}` : '';
+        product.image = newUrl || product.image;
+        renderProducts();
+        alert('Image updated successfully.');
+      } catch (e) {
+        console.error('Image upload failed', e);
+        alert('Failed to update image.');
+      } finally {
+        // Clear the input so same file can be selected again if needed
+        if (ev && ev.target) ev.target.value = '';
+      }
+    }
+    
+    // Event Listeners
+    addBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+      if (e.target === bucketModal) closeBucketModal();
+    });
+    if (addCategoryBtn) {
+      addCategoryBtn.addEventListener('click', handleAddNewCategory);
+    }
+    productForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Get form values
+      const name = document.getElementById('name').value.trim();
+      const category = document.getElementById('category').value;
+      const price = document.getElementById('price').value;
+      const description = document.getElementById('description').value.trim();
+      const file = imageInput.files[0];
+      
+      // Validate form data
+      if (!name) {
+        alert('Please enter a product name');
+        return;
+      }
+      if (!category) {
+        alert('Please select a category');
+        return;
+      }
+      if (!price || parseFloat(price) <= 0) {
+        alert('Please enter a valid price');
+        return;
+      }
+      if (!description) {
+        alert('Please enter a description');
+        return;
+      }
+      if (!file) {
+        alert('Please select an image');
+        return;
+      }
+      
+      console.log('Form validation passed');
+      console.log('Form data:', { name, category, price, description, file: file.name });
+      
+      // Create FormData to send to backend
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('category', category);
+      formData.append('price', price);
+      formData.append('description', description);
+      formData.append('image', file);
+      
+      try {
+        console.log('Submitting product form...');
+        const response = await fetch('/admin/products', {
+          method: 'POST',
+          body: formData
+        });
+        
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        
+        if (response.ok) {
+          // Product added successfully, reload the page to show updated products
+          console.log('Product added successfully, reloading page...');
+          window.location.reload();
+        } else {
+          const responseText = await response.text();
+          console.error('Failed to add product:', response.status, responseText);
+          alert(`Failed to add product. Status: ${response.status}. Please check console for details.`);
+        }
+      } catch (error) {
+        console.error('Error adding product:', error);
+        alert('Error adding product. Please try again.');
+      }
+    });
+    searchInput.addEventListener('input', renderProducts);
+    categoryFilter.addEventListener('change', renderProducts);
+
+    // Bucket events
+    bucketContainer.addEventListener('click', openBucketModal);
+    bucketCloseBtn.addEventListener('click', closeBucketModal);
+
+    // Load products from database
+    function loadProductsFromDatabase() {
+      // Products are passed from the backend template
+      const dbProducts = JSON.parse('{{ products | tojson | safe }}');
+      
+      if (dbProducts && dbProducts.length > 0) {
+        products = dbProducts.map(p => ({
+          id: p.id,
+          name: p.name,
+          category: p.category || 'Other',
+          price: parseFloat(p.price),
+          description: p.description,
+          image: p.image_filename ? `/static/uploads/products/${p.image_filename}` : 'https://via.placeholder.com/300x200?text=No+Image'
+        }));
+      } else {
+        // No products in database, show empty state
+        products = [];
+      }
+      
+      renderProducts();
+      updateBucket();
+    }
+
+    // Initialize with database products
+    loadProductsFromDatabase();
+  </script>
+</body>
+</html>

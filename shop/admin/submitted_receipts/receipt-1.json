@@ -1,0 +1,23 @@
+{
+  "id": "RCPT-1",
+  "date": "2025-10-07 05:15:05.410211",
+  "customer_name": "",
+  "served_by": "dan",
+  "items": [
+    {
+      "product_id": 3,
+      "name": "salit 10l",
+      "quantity": 4,
+      "unit_price": 2350
+    },
+    {
+      "product_id": 2,
+      "name": "ajab 2kgs",
+      "quantity": 1,
+      "unit_price": 1950
+    }
+  ],
+  "grand_total": 0,
+  "type": "receipt_sale",
+  "status": "completed"
+}

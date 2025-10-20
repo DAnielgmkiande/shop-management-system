@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .category-filter {
+            margin-bottom: 20px;
+            max-width: 300px;
+        }
+        .card {
+            height: 100%;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 0;
+            color: #6c757d;
+        }
+        /* Top-left cart (trolley) button */
+        .cart-toggle {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1051;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            background: #007bff;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+            user-select: none;
+        }
+        .cart-toggle:hover { background: #0069d9; }
+        .cart-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 10px;
+            background: #dc3545;
+            color: #fff;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+        }
+        /* Slide-in cart panel from left */
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 360px;
+            max-width: 88vw;
+            background: #b0bd6f;
+            box-shadow: 2px 0 16px rgba(0,0,0,0.2);
+            transform: translateX(-100%);
+            transition: transform 0.25s ease-in-out;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-panel.open { transform: translateX(0); }
+        .cart-panel-header {
+            padding: 16px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .cart-panel-body {
+            padding: 0 16px;
+            overflow-y: auto;
+            flex: 1 1 auto;
+        }
+        .cart-item-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            grid-gap: 8px;
+            padding: 12px 0;
+            border-bottom: 1px solid #d9dee2;
+        }
+        .cart-item-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cart-panel-footer {
+            border-top: 1px solid #e9ecef;
+            padding: 12px 16px;
+        }
+        .cart-total-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .cart-close-btn {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        /* Floating three-dots quick menu (bottom-right) */
+        .fab-menu {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 1060;
+        }
+        .fab-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: #343a40;
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+            cursor: pointer;
+            font-size: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .18s ease, background .18s ease;
+        }
+        .fab-btn:hover { background: #23272b; transform: translateY(-1px); }
+        .fab-actions {
+            position: absolute;
+            right: 0;
+            bottom: 70px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity .18s ease, transform .18s ease;
+        }
+        .fab-menu:hover .fab-actions,
+        .fab-menu.open .fab-actions {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .fab-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            background: #ffffff;
+            color: #212529;
+            padding: 10px 12px;
+            border-radius: 12px;
+            min-width: 190px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            border: 1px solid #f1f3f5;
+            transition: transform .16s ease, box-shadow .16s ease;
+        }
+        .fab-item:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,0.18); text-decoration: none; }
+        .fab-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+        }
+        .bg-info-600 { background: #17a2b8; }
+        .bg-success-600 { background: #28a745; }
+        .bg-warning-600 { background: #ffc107; color: #212529; }
+        .bg-primary-600 { background: #007bff; }
+        .bg-youtube { background: #ff0000; }
+        .bg-facebook { background: #1877f2; }
+        .bg-tiktok { background: #000000; }
+        .fab-label { font-weight: 600; font-size: 14px; }
+        .fab-sub { font-size: 12px; color: #6c757d; }
+        /* Compact social row */
+        .fab-social {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .fab-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+        }
+        .fab-social a:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 22px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+  <!-- Trolley button (top-left) -->
+  <div id="cartToggle" class="cart-toggle" title="Open cart" aria-label="Open cart">
+    <span style="font-size:22px">🛒</span>
+    <span id="cartCount" class="cart-badge" style="display:none">0</span>
+  </div>
+
+  <!-- Slide-in cart panel -->
+  <aside id="cartPanel" class="cart-panel" aria-hidden="true">
+    <div class="cart-panel-header">
+      <h5 class="mb-0">Your Cart</h5>
+      <button id="cartCloseBtn" class="cart-close-btn" aria-label="Close cart">×</button>
+    </div>
+    <div class="cart-panel-body">
+      <div id="cartItems"></div>
+    </div>
+    <div class="cart-panel-footer">
+      <div class="cart-total-row">
+        <span>Total</span>
+        <span id="cartTotal">ks0.00</span>
+      </div>
+      <button id="submitOrderBtn" class="btn btn-success btn-block">Submit Order</button>
+    </div>
+  </aside>
+  <div class="container">
+    <h1 class="my-4">Online Shop</h1>
+
+    <div class="category-filter">
+      <select id="categoryFilter" class="form-control">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+
+    <div id="productList" class="row">
+      <!-- Product items will be injected here by JavaScript -->
+    </div>
+
+    <!-- Customer small info (kept) -->
+    <div class="mt-3">
+      <small class="text-muted">Logged in customer: <span id="customerName"></span> (<span id="customerEmail"></span>)</small>
+    </div>
+  </div>
+
+  <!-- Floating three-dots menu -->
+  <div class="fab-menu" id="quickMenu" aria-label="Quick actions" title="More">
+    <div class="fab-actions">
+      <a href="#profile" class="fab-item" id="profileFab">
+        <span class="fab-icon bg-primary-600"><i class="fas fa-user"></i></span>
+        <span>
+          <div class="fab-label">My Profile</div>
+          <div class="fab-sub">Add or update your details</div>
+        </span>
+      </a>
+      <a href="#about" class="fab-item">
+        <span class="fab-icon bg-info-600"><i class="fas fa-info-circle"></i></span>
+        <span>
+          <div class="fab-label">About Us</div>
+          <div class="fab-sub">Learn who we are</div>
+        </span>
+      </a>
+      <a href="#team" class="fab-item" id="teamFab">
+        <span class="fab-icon bg-warning-600"><i class="fas fa-user-tie"></i></span>
+        <span>
+          <div class="fab-label">Meet Our Team</div>
+          <div class="fab-sub">The people behind our business</div>
+        </span>
+      </a>
+      <a href="#contact" class="fab-item">
+        <span class="fab-icon bg-success-600"><i class="fas fa-phone"></i></span>
+        <span>
+          <div class="fab-label">Contact Us</div>
+          <div class="fab-sub">We are here to help</div>
+        </span>
+      </a>
+      <a href="#products" class="fab-item" id="productsFab">
+        <span class="fab-icon bg-warning-600"><i class="fas fa-box-open"></i></span>
+        <span>
+          <div class="fab-label">About Our Products</div>
+          <div class="fab-sub">Quality you can trust</div>
+        </span>
+      </a>
+      <div class="fab-social">
+        <a href="https://youtube.com" target="_blank" rel="noopener" class="bg-youtube" aria-label="Visit us on YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://facebook.com" target="_blank" rel="noopener" class="bg-facebook" aria-label="Visit us on Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://www.tiktok.com" target="_blank" rel="noopener" class="bg-tiktok" aria-label="Visit us on TikTok"><i class="fas fa-music"></i></a>
+      </div>
+    </div>
+    <button id="fabToggle" class="fab-btn" aria-expanded="false" aria-controls="quickMenu"><i class="fas fa-ellipsis-v"></i></button>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal fade" id="profileModal" tabindex="-1" role="dialog" aria-labelledby="profileModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="profileModalLabel">Your Profile</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form id="profileForm">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="profileName">Full Name</label>
+              <input type="text" class="form-control" id="profileName" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+              <label for="profileEmail">Email</label>
+              <input type="email" class="form-control" id="profileEmail" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label for="profilePhone">Phone</label>
+              <input type="tel" class="form-control" id="profilePhone" placeholder="+1 555 123 4567">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Modal -->
+  <div class="modal fade" id="teamModal" tabindex="-1" role="dialog" aria-labelledby="teamModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="teamModalLabel">Meet Our Team</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-6 col-md-4 mb-3 text-center">
+                <img src="https://i.pravatar.cc/200?img=12" alt="Team Member" class="img-fluid rounded shadow-sm mb-2">
+                <div><strong>Alex Johnson</strong></div>
+                <div class="text-muted" style="font-size: 13px;">Operations Lead</div>
+              </div>
+              <div class="col-6 col-md-4 mb-3 text-center">
+                <img src="https://i.pravatar.cc/200?img=15" alt="Team Member" class="img-fluid rounded shadow-sm mb-2">
+                <div><strong>Michael Lee</strong></div>
+                <div class="text-muted" style="font-size: 13px;">Head of Sales</div>
+              </div>
+              <div class="col-6 col-md-4 mb-3 text-center">
+                <img src="https://i.pravatar.cc/200?img=20" alt="Team Member" class="img-fluid rounded shadow-sm mb-2">
+                <div><strong>Daniel Carter</strong></div>
+                <div class="text-muted" style="font-size: 13px;">Product Manager</div>
+              </div>
+              <div class="col-6 col-md-4 mb-3 text-center">
+                <img src="https://i.pravatar.cc/200?img=28" alt="Team Member" class="img-fluid rounded shadow-sm mb-2">
+                <div><strong>Chris Brown</strong></div>
+                <div class="text-muted" style="font-size: 13px;">Customer Success</div>
+              </div>
+              <div class="col-6 col-md-4 mb-3 text-center">
+                <img src="https://i.pravatar.cc/200?img=32" alt="Team Member" class="img-fluid rounded shadow-sm mb-2">
+                <div><strong>Ryan Smith</strong></div>
+                <div class="text-muted" style="font-size: 13px;">Engineering</div>
+              </div>
+              <div class="col-6 col-md-4 mb-3 text-center">
+                <img src="https://i.pravatar.cc/200?img=36" alt="Team Member" class="img-fluid rounded shadow-sm mb-2">
+                <div><strong>Victor Santos</strong></div>
+                <div class="text-muted" style="font-size: 13px;">Logistics</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Highlight Modal -->
+  <div class="modal fade" id="productsModal" tabindex="-1" role="dialog" aria-labelledby="productsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="productsModalLabel">Explore Our Products</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-12 mb-3">
+                <p class="mb-1"><strong>Carefully curated tech, fashion, and accessories.</strong></p>
+                <small class="text-muted">Premium picks with warranty and easy returns.</small>
+              </div>
+              <!-- Laptops -->
+              <div class="col-sm-6 col-md-4 mb-4">
+                <div class="card h-100">
+                  <img class="card-img-top" alt="Laptop" src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=800&auto=format&fit=crop">
+                  <div class="card-body pt-3">
+                    <h6 class="mb-1">Ultrabook Pro 14"</h6>
+                    <small class="text-muted">Lightweight performance for work & play</small>
+                  </div>
+                </div>
+              </div>
+              <!-- Watches -->
+              <div class="col-sm-6 col-md-4 mb-4">
+                <div class="card h-100">
+                  <img class="card-img-top" alt="Watch" src="https://images.unsplash.com/photo-1524594227084-df3c2c51b3b7?q=80&w=800&auto=format&fit=crop">
+                  <div class="card-body pt-3">
+                    <h6 class="mb-1">Chrono Steel Watch</h6>
+                    <small class="text-muted">Timeless design, modern precision</small>
+                  </div>
+                </div>
+              </div>
+              <!-- Clothes -->
+              <div class="col-sm-6 col-md-4 mb-4">
+                <div class="card h-100">
+                  <img class="card-img-top" alt="Clothes" src="https://images.unsplash.com/photo-1520975922284-8b456906c813?q=80&w=800&auto=format&fit=crop">
+                  <div class="card-body pt-3">
+                    <h6 class="mb-1">Classic Cotton Tee</h6>
+                    <small class="text-muted">Soft fabric, perfect everyday fit</small>
+                  </div>
+                </div>
+              </div>
+              <!-- Extra picks -->
+              <div class="col-sm-6 col-md-4 mb-2">
+                <div class="card h-100">
+                  <img class="card-img-top" alt="Laptop 2" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop">
+                  <div class="card-body pt-3">
+                    <h6 class="mb-1">Gaming Laptop 15"</h6>
+                    <small class="text-muted">High refresh, dedicated graphics</small>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4 mb-2">
+                <div class="card h-100">
+                  <img class="card-img-top" alt="Watch 2" src="https://images.unsplash.com/photo-1518546305927-5a555bb7020d?q=80&w=800&auto=format&fit=crop">
+                  <div class="card-body pt-3">
+                    <h6 class="mb-1">Leather Strap Watch</h6>
+                    <small class="text-muted">Elegant, comfortable, durable</small>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4 mb-2">
+                <div class="card h-100">
+                  <img class="card-img-top" alt="Clothes 2" src="https://images.unsplash.com/photo-1520975249542-81a86b54d2f3?q=80&w=800&auto=format&fit=crop">
+                  <div class="card-body pt-3">
+                    <h6 class="mb-1">Denim Jacket</h6>
+                    <small class="text-muted">Iconic look, all-season layer</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="customerJson" type="application/json">{{ customer | tojson }}</script>
+  <script>
+    // Inject customer details from server (parsed from JSON script tag to avoid linting issues)
+    (function() {
+      try {
+        const jsonEl = document.getElementById('customerJson');
+        window.customerFromServer = jsonEl ? JSON.parse(jsonEl.textContent || '{}') : {};
+      } catch (e) {
+        window.customerFromServer = {};
+      }
+    })();
+
+    function setCustomerDisplay() {
+      try {
+        const localProfile = JSON.parse(localStorage.getItem('shop_profile') || '{}');
+        const server = window.customerFromServer || {};
+        const c = {
+          name: localProfile.name || server.name || 'Guest',
+          email: localProfile.email || server.email || '',
+          phone: localProfile.phone || server.phone || ''
+        };
+        const nameEl = document.getElementById('customerName');
+        const emailEl = document.getElementById('customerEmail');
+        if (nameEl) nameEl.textContent = c.name || 'Guest';
+        if (emailEl) emailEl.textContent = c.email || '';
+      } catch (e) {
+        console.warn('Failed to set customer display', e);
+      }
+    }
+
+    // Populate categoryFilter dynamically from backend products
+    function populateCategoriesFromProducts(productsList) {
+      try {
+        const sel = document.getElementById('categoryFilter');
+        if (!sel) return;
+        // Preserve the first option (All Categories)
+        sel.options.length = 1;
+        const categories = Array.from(new Set((productsList || []).map(p => p.category || 'Other'))).sort();
+        categories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        console.error('Failed to populate categories', e);
+      }
+    }
+
+    let products = [];
+    let filteredProducts = [];
+
+    function renderProducts() {
+      const list = document.getElementById('productList');
+      if (!list) return;
+      list.innerHTML = ''; // Clear existing products
+
+      // Show empty state if no products
+      if (filteredProducts.length === 0) {
+        list.innerHTML = `
+          <div class="col-12 empty-state">
+            <h3>No products found</h3>
+            <p>Try selecting a different category</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredProducts.forEach(product => {
+        const col = document.createElement('div');
+        col.className = 'col-md-4 mb-4';
+        col.innerHTML = `
+          <div class="card">
+            <img src="${product.image}" class="card-img-top" alt="${product.name}">
+            <div class="card-body">
+              <h5 class="card-title">${product.name}</h5>
+              <p class="card-text">${product.description}</p>
+              <p class="card-text"><strong>$${product.price.toFixed(2)}</strong></p>
+              <a href="#" class="btn btn-primary add-to-cart" data-name="${product.name}" data-price="${product.price}" data-category="${product.category || 'Other'}">Add to Cart</a>
+            </div>
+          </div>
+        `;
+        list.appendChild(col);
+      });
+      
+      // Add event listeners to the "Add to Cart" buttons
+      document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          const name = this.getAttribute('data-name');
+          const price = parseFloat(this.getAttribute('data-price'));
+          const category = this.getAttribute('data-category') || 'Other';
+          addToCart(name, price, category);
+        });
+      });
+    }
+
+    function filterProducts() {
+      const categoryFilter = document.getElementById('categoryFilter');
+      const selectedCategory = categoryFilter ? categoryFilter.value : '';
+      
+      if (selectedCategory === '') {
+        filteredProducts = [...products];
+      } else {
+        filteredProducts = products.filter(product => product.category === selectedCategory);
+      }
+      
+      renderProducts();
+    }
+
+    function addToCart(name, price, category) {
+      // Get current cart from localStorage
+      let cart = JSON.parse(localStorage.getItem('shop_cart') || '[]');
+      
+      // Check if item already exists in cart
+      const existingItemIndex = cart.findIndex(item => item.name === name);
+      
+      if (existingItemIndex !== -1) {
+        // If exists, increase quantity
+        cart[existingItemIndex].quantity += 1;
+      } else {
+        // If new, add to cart
+        cart.push({
+          name: name,
+          price: price,
+          category: category || 'Other',
+          quantity: 1
+        });
+      }
+      
+      // Save updated cart to localStorage
+      localStorage.setItem('shop_cart', JSON.stringify(cart));
+      
+      // Update cart display
+      updateBucket();
+      renderCart();
+      
+      // Show feedback to user
+      alert(`${name} added to cart!`);
+    }
+
+    function initializeUser() {
+      // Check if user is already initialized
+      if (!localStorage.getItem('shop_user_initialized')) {
+        // Initialize cart if not exists
+        if (!localStorage.getItem('shop_cart')) {
+          localStorage.setItem('shop_cart', '[]');
+        }
+        
+        // Mark as initialized
+        localStorage.setItem('shop_user_initialized', 'true');
+      }
+    }
+
+    function updateBucket() {
+      const cart = JSON.parse(localStorage.getItem('shop_cart') || '[]');
+      const count = cart.reduce((sum, it) => sum + (it.quantity || 1), 0);
+      const badge = document.getElementById('cartCount');
+      if (badge) {
+        if (count > 0) {
+          badge.textContent = String(count);
+          badge.style.display = 'inline-block';
+        } else {
+          badge.textContent = '0';
+          badge.style.display = 'none';
+        }
+      }
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      if (!container) return;
+      const cart = JSON.parse(localStorage.getItem('shop_cart') || '[]');
+      container.innerHTML = '';
+      let total = 0;
+      cart.forEach((item, idx) => {
+        const quantity = item.quantity || 1;
+        const subtotal = Number(item.price) * quantity;
+        total += subtotal;
+        const row = document.createElement('div');
+        row.className = 'cart-item-row';
+        row.innerHTML = `
+          <div>
+            <div><strong>${item.name}</strong></div>
+            <div class="text-muted" style="font-size:12px">${item.category || 'Other'} • $${Number(item.price).toFixed(2)} each</div>
+          </div>
+          <div class="cart-item-actions">
+            <button class="btn btn-sm btn-outline-secondary" data-action="dec" data-index="${idx}">-</button>
+            <span>${quantity}</span>
+            <button class="btn btn-sm btn-outline-secondary" data-action="inc" data-index="${idx}">+</button>
+            <span class="ml-2" style="min-width:70px;text-align:right">$${subtotal.toFixed(2)}</span>
+            <button class="btn btn-sm btn-outline-danger ml-2" data-action="remove" data-index="${idx}">Remove</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+      const totalEl = document.getElementById('cartTotal');
+      if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
+
+      // Wire up actions
+      container.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const action = this.getAttribute('data-action');
+          const index = parseInt(this.getAttribute('data-index'));
+          const cartNow = JSON.parse(localStorage.getItem('shop_cart') || '[]');
+          if (!cartNow[index]) return;
+          if (action === 'inc') {
+            cartNow[index].quantity = (cartNow[index].quantity || 1) + 1;
+          } else if (action === 'dec') {
+            cartNow[index].quantity = Math.max(1, (cartNow[index].quantity || 1) - 1);
+          } else if (action === 'remove') {
+            cartNow.splice(index, 1);
+          }
+          localStorage.setItem('shop_cart', JSON.stringify(cartNow));
+          renderCart();
+          updateBucket();
+        });
+      });
+    }
+
+    async function submitOrder() {
+      try {
+        const localProfile = JSON.parse(localStorage.getItem('shop_profile') || '{}');
+        const serverCustomer = window.customerFromServer || {};
+        const customer = {
+          name: localProfile.name || serverCustomer.name || 'Guest',
+          email: localProfile.email || serverCustomer.email || '',
+          phone: localProfile.phone || serverCustomer.phone || ''
+        };
+        const cart = JSON.parse(localStorage.getItem('shop_cart') || '[]');
+        if (!cart.length) {
+          alert('Your cart is empty.');
+          return;
+        }
+
+        // Expand items by quantity so backend total matches expectation
+        const items = [];
+        cart.forEach(ci => {
+          for (let i = 0; i < (ci.quantity || 1); i++) {
+            items.push({
+              name: ci.name,
+              category: ci.category || 'Other',
+              price: ci.price
+            });
+          }
+        });
+
+        const payload = {
+          orderId: `ORD-${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0,14)}`,
+          customer: {
+            name: customer.name || 'Guest',
+            phone: customer.phone || '',
+            email: customer.email || ''
+          },
+          items: items
+        };
+
+        const res = await fetch('/submit_order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          alert('Order submitted successfully!');
+          // Clear cart
+          localStorage.setItem('shop_cart', '[]');
+          renderCart();
+          updateBucket();
+        } else {
+          alert((data && data.message) || 'Failed to submit order');
+        }
+      } catch (e) {
+        console.error('Error submitting order', e);
+        alert('An error occurred while submitting your order.');
+      }
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error('Failed to load products');
+        const data = await res.json();
+        products = Array.isArray(data.products) ? data.products.map(p => ({
+          name: p.name,
+          category: p.category || 'Other',
+          price: Number(p.price) || 0,
+          image: p.image || '',
+          description: p.description || ''
+        })) : [];
+        populateCategoriesFromProducts(products);
+        filterProducts();
+      } catch (error) {
+        console.error('Error fetching products from backend:', error);
+        // As a last resort, keep current list empty to show empty state
+        products = [];
+        populateCategoriesFromProducts(products);
+        filterProducts();
+      }
+    }
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeUser();
+      setCustomerDisplay();
+      loadProducts();
+      updateBucket();
+      renderCart();
+      const submitBtn = document.getElementById('submitOrderBtn');
+      if (submitBtn) submitBtn.addEventListener('click', submitOrder);
+      // Toggle cart panel open/close
+      const cartToggle = document.getElementById('cartToggle');
+      const cartPanel = document.getElementById('cartPanel');
+      const cartCloseBtn = document.getElementById('cartCloseBtn');
+      if (cartToggle && cartPanel) {
+        cartToggle.addEventListener('click', function() {
+          cartPanel.classList.add('open');
+          cartPanel.setAttribute('aria-hidden', 'false');
+        });
+      }
+      if (cartCloseBtn && cartPanel) {
+        cartCloseBtn.addEventListener('click', function() {
+          cartPanel.classList.remove('open');
+          cartPanel.setAttribute('aria-hidden', 'true');
+        });
+      }
+      
+      // Add event listener for category filter changes
+      const categoryFilter = document.getElementById('categoryFilter');
+      if (categoryFilter) {
+        categoryFilter.addEventListener('change', filterProducts);
+      }
+
+      // Quick actions (three-dots) toggle for tap/click
+      const fabToggle = document.getElementById('fabToggle');
+      const quickMenu = document.getElementById('quickMenu');
+      if (fabToggle && quickMenu) {
+        fabToggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const isOpen = quickMenu.classList.toggle('open');
+          fabToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        // Close when clicking outside
+        document.addEventListener('click', function(ev) {
+          if (!quickMenu.contains(ev.target)) {
+            quickMenu.classList.remove('open');
+            fabToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // Write something for each quick action button
+      const aboutLink = document.querySelector('a[href="#about"]');
+      const contactLink = document.querySelector('a[href="#contact"]');
+      const productsLink = document.querySelector('a[href="#products"]');
+      if (aboutLink) {
+        aboutLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          alert('About Us: We are a customer-first shop dedicated to quality and value. Our mission is to make shopping simple, delightful, and affordable for everyone.');
+        });
+      }
+      if (contactLink) {
+        contactLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          alert('Contact Us: Reach us at support@example.com or call +1 (555) 123-4567. Our team is available Mon–Fri, 9am–6pm.');
+        });
+      }
+      if (productsLink) {
+        productsLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          const productsModal = document.getElementById('productsModal');
+          showModalElement(productsModal);
+        });
+      }
+
+      // Profile handling
+      const profileFab = document.getElementById('profileFab');
+      const profileModal = document.getElementById('profileModal');
+      const profileForm = document.getElementById('profileForm');
+      const profileName = document.getElementById('profileName');
+      const profileEmail = document.getElementById('profileEmail');
+      const profilePhone = document.getElementById('profilePhone');
+
+      function openProfileModalPrefilled() {
+        try {
+          const localProfile = JSON.parse(localStorage.getItem('shop_profile') || '{}');
+          const server = window.customerFromServer || {};
+          profileName.value = localProfile.name || server.name || '';
+          profileEmail.value = localProfile.email || server.email || '';
+          profilePhone.value = localProfile.phone || server.phone || '';
+        } catch (_) {
+          // ignore
+        }
+        if (typeof $ === 'function' && profileModal) {
+          $(profileModal).modal('show');
+        } else if (profileModal) {
+          // Fallback minimal modal display
+          profileModal.style.display = 'block';
+          profileModal.classList.add('show');
+        }
+      }
+
+      if (profileFab) {
+        profileFab.addEventListener('click', function(e) {
+          e.preventDefault();
+          openProfileModalPrefilled();
+        });
+      }
+
+      if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const payload = {
+            name: (profileName && profileName.value) || '',
+            email: (profileEmail && profileEmail.value) || '',
+            phone: (profilePhone && profilePhone.value) || ''
+          };
+          localStorage.setItem('shop_profile', JSON.stringify(payload));
+          setCustomerDisplay();
+          if (typeof $ === 'function' && profileModal) {
+            $(profileModal).modal('hide');
+          } else if (profileModal) {
+            profileModal.style.display = 'none';
+            profileModal.classList.remove('show');
+          }
+          alert('Profile saved successfully.');
+        });
+      }
+
+      // Team modal open handler
+      const teamFab = document.getElementById('teamFab');
+      const teamModal = document.getElementById('teamModal');
+      if (teamFab) {
+        teamFab.addEventListener('click', function(e) {
+          e.preventDefault();
+          showModalElement(teamModal);
+        });
+      }
+
+      // Modal helpers to support fallback without Bootstrap JS
+      function showModalElement(el) {
+        if (!el) return;
+        if (typeof $ === 'function') { $(el).modal('show'); return; }
+        el.style.display = 'block';
+        el.classList.add('show');
+        // add backdrop
+        const backdrop = document.createElement('div');
+        backdrop.className = 'modal-backdrop fade show';
+        backdrop.setAttribute('data-backdrop-for', el.id || '');
+        document.body.appendChild(backdrop);
+      }
+
+      function hideModalElement(el) {
+        if (!el) return;
+        if (typeof $ === 'function') { $(el).modal('hide'); return; }
+        el.style.display = 'none';
+        el.classList.remove('show');
+        const sel = el.id ? `.modal-backdrop[data-backdrop-for="${el.id}"]` : '.modal-backdrop';
+        document.querySelectorAll(sel).forEach(b => b.parentNode && b.parentNode.removeChild(b));
+      }
+
+      // Wire close (×) and Cancel buttons to hide overlays in fallback
+      function wireModalDismissal(modalEl) {
+        if (!modalEl) return;
+        modalEl.querySelectorAll('[data-dismiss="modal"], .close').forEach(btn => {
+          btn.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            hideModalElement(modalEl);
+          });
+        });
+        // Click on backdrop area (outside dialog) closes
+        modalEl.addEventListener('click', function(ev) {
+          if (ev.target === modalEl) {
+            hideModalElement(modalEl);
+          }
+        });
+      }
+
+      wireModalDismissal(profileModal);
+      wireModalDismissal(teamModal);
+      const productsModalForDismiss = document.getElementById('productsModal');
+      wireModalDismissal(productsModalForDismiss);
+
+      // ESC key to close any open custom modal
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') {
+          if (profileModal && profileModal.classList.contains('show')) hideModalElement(profileModal);
+          if (teamModal && teamModal.classList.contains('show')) hideModalElement(teamModal);
+          const productsModal = document.getElementById('productsModal');
+          if (productsModal && productsModal.classList.contains('show')) hideModalElement(productsModal);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

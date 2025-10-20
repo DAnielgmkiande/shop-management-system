@@ -1,0 +1,17 @@
+{
+  "id": 1,
+  "orderId": "ORD-20251016083250",
+  "customer": "dan",
+  "phone": "",
+  "email": "dan@gmail.com",
+  "items": [
+    {
+      "name": "Bluetooth Speaker",
+      "category": "Electronics",
+      "price": 49.99
+    }
+  ],
+  "total_items": 1,
+  "total_amount": 49.99,
+  "date": "2025-10-16 11:32:50"
+}

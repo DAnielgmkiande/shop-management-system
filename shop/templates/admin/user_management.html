@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head><title>User Management</title></head>
+<body>
+    <h2>User Management</h2>
+    <div style="margin-bottom: 20px;">
+        <input type="text" id="userSearch" placeholder="Search user by username..." style="padding: 8px; width: 220px; border-radius: 6px; border: 1px solid #ccc;">
+        <select id="userFilter" style="padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+            <option value="all">All Users</option>
+            <option value="logged_in">Logged In Users</option>
+            <option value="registered">Registered Users</option>
+        </select>
+    <!-- Registered Users Dropdown -->
+    <select id="registeredUsersDropdown" style="padding: 8px; border-radius: 6px; border: 1px solid #ccc; display:none; margin-left:10px;">
+        <option value="">Select Registered User</option>
+        {% for user in users %}
+            <option value="{{ user.username }}">{{ user.username }}</option>
+        {% endfor %}
+    </select>
+    </div>
+    <table id="userTable" border="1" cellpadding="8" cellspacing="0" style="width:100%; border-radius: 10px; overflow: hidden; background: #fff;">
+        <thead style="background: #f0f0f0;">
+            <tr>
+                <th>Username</th>
+                <th>Status</th>
+                <th>Orders Placed</th>
+                <th>Cancelled Orders</th>
+                <th>Login Time</th>
+                <th>Logout Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.status }}</td>
+                <td>{{ user.orders_placed }}</td>
+                <td>{{ user.cancelled_orders }}</td>
+                <td>{{ user.login_time }}</td>
+                <td>{{ user.logout_time }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('admin_dashboard') }}" style="display:inline-block; margin-top:20px;">Back to Dashboard</a>
+    <script>
+        // Simple search and filter for placeholder data
+        const searchInput = document.getElementById('userSearch');
+        const filterSelect = document.getElementById('userFilter');
+        const table = document.getElementById('userTable');
+        const registeredDropdown = document.getElementById('registeredUsersDropdown');
+        // Persisted user times (login/logout) in localStorage to automatically record when seen as logged in
+        const STORAGE_KEY = 'user_management_user_times';
+        function loadUserTimes() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+        }
+        function saveUserTimes(times) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(times || {}));
+        }
+        function applySavedTimesToTable() {
+            const times = loadUserTimes();
+            for (let row of table.tBodies[0].rows) {
+                const username = row.cells[0].textContent.trim();
+                const loginCell = row.cells[4];
+                const logoutCell = row.cells[5];
+                if (times[username]?.login_time && !loginCell.textContent.trim()) {
+                    loginCell.textContent = times[username].login_time;
+                }
+                if (times[username]?.logout_time && !logoutCell.textContent.trim()) {
+                    logoutCell.textContent = times[username].logout_time;
+                }
+            }
+        }
+        function recordLoginForLoggedInRows() {
+            const times = loadUserTimes();
+            const now = new Date().toLocaleString();
+            let changed = false;
+            for (let row of table.tBodies[0].rows) {
+                const username = row.cells[0].textContent.trim();
+                const status = row.cells[1].textContent.trim().toLowerCase();
+                const loginCell = row.cells[4];
+                if (status === 'logged in' || status.startsWith('logged in as')) {
+                    if (!times[username]) times[username] = {};
+                    if (!times[username].login_time) {
+                        times[username].login_time = now;
+                        loginCell.textContent = now;
+                        changed = true;
+                    }
+                }
+            }
+            if (changed) saveUserTimes(times);
+        }
+        function updateStatusWithRole() {
+            for (let row of table.tBodies[0].rows) {
+                const username = row.cells[0].textContent.trim();
+                const statusCell = row.cells[1];
+                const statusText = statusCell.textContent.trim().toLowerCase();
+                if (statusText === 'logged in') {
+                    const role = username.toLowerCase().includes('admin') ? 'admin' : 'user';
+                    statusCell.textContent = `logged in as ${role}`;
+                }
+            }
+        }
+        searchInput.addEventListener('input', filterTable);
+        filterSelect.addEventListener('change', function() {
+            filterTable();
+            // Show/hide registered users dropdown
+            if (filterSelect.value === 'registered') {
+                registeredDropdown.style.display = '';
+            } else {
+                registeredDropdown.style.display = 'none';
+                registeredDropdown.selectedIndex = 0;
+            }
+        });
+        registeredDropdown.addEventListener('change', function() {
+            // Filter table to show only selected user if chosen
+            filterTable();
+        });
+        function filterTable() {
+            // Normalize status labels before filtering
+            updateStatusWithRole();
+            const search = searchInput.value.toLowerCase();
+            const filter = filterSelect.value;
+            const selectedUser = registeredDropdown.value;
+            for (let row of table.tBodies[0].rows) {
+                const username = row.cells[0].textContent.toLowerCase();
+                const status = row.cells[1].textContent.toLowerCase();
+                let show = true;
+                if (search && !username.includes(search)) show = false;
+                if (filter === 'logged_in' && !status.startsWith('logged in')) show = false;
+                if (filter === 'registered' && status !== 'registered') show = false;
+                if (filter === 'registered' && selectedUser && username !== selectedUser.toLowerCase()) show = false;
+                row.style.display = show ? '' : 'none';
+            }
+            // Ensure any newly visible logged-in rows get their login time recorded
+            applySavedTimesToTable();
+            recordLoginForLoggedInRows();
+        }
+        // On page load, ensure dropdown is hidden
+        registeredDropdown.style.display = 'none';
+        // Apply any previously saved times and record for currently logged-in users
+        updateStatusWithRole();
+        applySavedTimesToTable();
+        recordLoginForLoggedInRows();
+    </script>
+</body>
+</html>

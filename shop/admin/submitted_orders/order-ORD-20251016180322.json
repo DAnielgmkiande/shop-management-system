@@ -1,0 +1,52 @@
+{
+  "id": 1,
+  "orderId": "ORD-20251016180322",
+  "customer": "dan",
+  "phone": "",
+  "email": "dan@gmail.com",
+  "items": [
+    {
+      "name": "tamasha 1kgs",
+      "category": "maize_flour",
+      "price": 1700
+    },
+    {
+      "name": "Onjo 2kgs",
+      "category": "maize_flour",
+      "price": 1400
+    },
+    {
+      "name": "Onjo 2kgs",
+      "category": "maize_flour",
+      "price": 1400
+    },
+    {
+      "name": "vallycorn 2kgs",
+      "category": "maize_flour",
+      "price": 1450
+    },
+    {
+      "name": "tamasha 2kgs",
+      "category": "maize_flour",
+      "price": 1700
+    },
+    {
+      "name": "tamasha 2kgs",
+      "category": "maize_flour",
+      "price": 1700
+    },
+    {
+      "name": "jasiri 2kgs",
+      "category": "maize_flour",
+      "price": 1400
+    },
+    {
+      "name": "Raha ugali 1kgs",
+      "category": "maize_flour",
+      "price": 2350
+    }
+  ],
+  "total_items": 8,
+  "total_amount": 13100.0,
+  "date": "2025-10-16 21:03:22"
+}

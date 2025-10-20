@@ -1,0 +1,17 @@
+{
+  "id": "RCPT-6",
+  "date": "2025-10-07 19:06:54.292845",
+  "customer_name": "",
+  "served_by": "dan",
+  "items": [
+    {
+      "product_id": 2,
+      "name": "ajab 2kgs",
+      "quantity": 1,
+      "unit_price": 0.01
+    }
+  ],
+  "grand_total": 0,
+  "type": "receipt_sale",
+  "status": "completed"
+}

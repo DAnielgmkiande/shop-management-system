@@ -1,0 +1,20 @@
+{
+  "id": 1,
+  "orderId": "ORD-1759811920652",
+  "customer": "dan",
+  "phone": "None",
+  "email": "dan@gmail.com",
+  "items": [
+    {
+      "category": "Clothing",
+      "description": "keep worm",
+      "id": 1,
+      "image": "http://127.0.0.1:5000/static/uploads/products/pexels-koolshooters-8974085.jpg",
+      "name": "cotton t-shirt",
+      "price": 1100
+    }
+  ],
+  "total_items": 1,
+  "total_amount": 1100.0,
+  "date": "2025-10-07 07:38:40"
+}

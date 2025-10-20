@@ -1,0 +1,19 @@
+{
+  "id": 1,
+  "orderId": "ORD-1760168245048",
+  "customer": "dan",
+  "phone": "None",
+  "email": "dan@gmail.com",
+  "items": [
+    {
+      "name": "Running Shoes",
+      "category": "Sports",
+      "price": 89.99,
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80",
+      "description": "Comfortable running shoes with excellent cushioning and support."
+    }
+  ],
+  "total_items": 1,
+  "total_amount": 89.99,
+  "date": "2025-10-11 10:37:25"
+}
